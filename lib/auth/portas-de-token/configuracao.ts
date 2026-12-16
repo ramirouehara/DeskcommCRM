@@ -148,6 +148,8 @@ export const MODELOS_DA_CONFIGURACAO: readonly ModeloDePorta[] = [
   "/api/v1/products/import",
   "/api/v1/tags/cores",
   "/api/v1/tags/vocabulario",
+  // vitrine: GET com `config:read` e papel admin, como `products`.
+  "/api/v1/vitrine",
 
   // settings. Quem autentica é a própria rota, por `resolveAuthDual`: token com
   // `config:read` (GET) ou `config:write` (escrita) e papel admin (`tokenRole`).
