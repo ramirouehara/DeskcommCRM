@@ -187,6 +187,10 @@ describe("formatCents", () => {
     expect(semNbsp(formatCents(149700, "EUR"))).toBe("1497,00 €");
   });
 
+  it("formata o peso argentino na convenção da Argentina", () => {
+    expect(semNbsp(formatCents(5000000, "ARS"))).toBe("$ 50.000,00");
+  });
+
   /**
    * Servir uma moeda são TRÊS coisas juntas (ver o bloco de `MOEDAS_SERVIDAS`):
    * o seletor oferece, o schema aceita e `formatCents` sabe escrevê-la. As duas
@@ -261,6 +265,11 @@ describe("MOEDAS_SERVIDAS — a lista que a tela oferece", () => {
   it("serve o euro, com o símbolo que o seletor mostra", () => {
     expect(MOEDAS_SERVIDAS).toContain("EUR");
     expect(simboloDaMoeda("EUR")).toBe("€");
+  });
+
+  it("serve o peso argentino, com o símbolo que o seletor mostra", () => {
+    expect(MOEDAS_SERVIDAS).toContain("ARS");
+    expect(simboloDaMoeda("ARS")).toBe("$");
   });
 
   it("e o padrão de quem não escolheu segue sendo o real", () => {
