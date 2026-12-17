@@ -38,8 +38,9 @@ const JUAN = { id: "33333333-3333-4333-8333-333333333333", display_name: "Juan P
 
 function abrir() {
   const aoFechar = vi.fn();
-  render(<RegistrarVenta produto={BOCA} aoFechar={aoFechar} />);
-  return { aoFechar };
+  const aoVerVentas = vi.fn();
+  render(<RegistrarVenta produto={BOCA} aoFechar={aoFechar} aoVerVentas={aoVerVentas} />);
+  return { aoFechar, aoVerVentas };
 }
 
 beforeEach(() => {
@@ -71,7 +72,7 @@ describe("Registrar venta", () => {
   });
 
   it("registra 2 por transferencia y avisa lo que pasó", async () => {
-    const { aoFechar } = abrir();
+    const { aoFechar, aoVerVentas } = abrir();
     fireEvent.change(screen.getByTestId("venta-cantidad"), { target: { value: "2" } });
     await waitFor(() =>
       expect((screen.getByTestId("venta-forma-de-pago") as HTMLSelectElement).value).toBe(TRANSFERENCIA.id),
@@ -89,6 +90,7 @@ describe("Registrar venta", () => {
     });
     expect(toast.success).toHaveBeenCalledWith(
       `Venta registrada: 2 × ${BOCA.nome}. Entró ${formatCents(100_000_00, "ARS")} a la caja. Quedan 1 en stock.`,
+      { action: { label: "Ver ventas", onClick: aoVerVentas } },
     );
     expect(refresh).toHaveBeenCalled();
   });

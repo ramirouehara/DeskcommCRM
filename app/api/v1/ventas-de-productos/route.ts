@@ -152,6 +152,7 @@ const COLUMNAS_DE_LA_LISTA = [
   "unit_price_cents",
   "total_cents",
   "unit_cost_cents",
+  "stock_discounted",
   "currency",
   "status",
   "void_reason",

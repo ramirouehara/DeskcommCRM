@@ -39,7 +39,16 @@ function ayudaDeStock(p: Produto): string {
   return p.quantidade === 1 ? "Queda 1 en stock." : `Quedan ${p.quantidade} en stock.`;
 }
 
-export function RegistrarVenta({ produto, aoFechar }: { produto: Produto; aoFechar: () => void }) {
+export function RegistrarVenta({
+  produto,
+  aoFechar,
+  aoVerVentas,
+}: {
+  produto: Produto;
+  aoFechar: () => void;
+  /** Abre "Ventas (N)" de este producto desde el aviso de venta registrada. */
+  aoVerVentas?: () => void;
+}) {
   const router = useRouter();
   const [cantidad, setCantidad] = React.useState("1");
   const [precio, setPrecio] = React.useState(() => centavosParaTexto(produto.preco_cents));
@@ -102,7 +111,9 @@ export function RegistrarVenta({ produto, aoFechar }: { produto: Produto; aoFech
         ? "Es un regalo: no entró nada a la caja."
         : `Entró ${formatCents(data.total_cents, produto.moeda)} a la caja.`;
       const stock = data.stock_restante === null ? "" : ` Quedan ${data.stock_restante} en stock.`;
-      toast.success(`Venta registrada: ${cantidad} × ${produto.nome}. ${caja}${stock}`);
+      toast.success(`Venta registrada: ${cantidad} × ${produto.nome}. ${caja}${stock}`, {
+        action: aoVerVentas ? { label: "Ver ventas", onClick: aoVerVentas } : undefined,
+      });
       aoFechar();
       router.refresh();
     } catch (e) {

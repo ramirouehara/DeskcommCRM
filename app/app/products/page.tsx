@@ -61,6 +61,8 @@ export default async function ProdutosPage({
   const podeEditar = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
   // HU12: registran venta todos menos el usuario de solo lectura. La ruta lo vuelve a exigir.
   const podeVender = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent;
+  // HU12: anula solo un Gerente o un Administrador. La ruta lo vuelve a exigir.
+  const podeAnular = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
 
   // Busca e página moram na URL: o servidor traz só a página pedida, de TODO o
   // catálogo. Antes eram os 500 primeiros, filtrados no navegador — o resto não
@@ -175,6 +177,7 @@ export default async function ProdutosPage({
       urlsDasFotos={urlsDasFotos}
       podeEditar={podeEditar}
       podeVender={podeVender}
+      podeAnular={podeAnular}
       ventasPorProducto={ventasPorProducto}
       capacidadeLigada={capacidadeLigada}
       apresentacaoLigada={await apresentacaoDoCatalogoLigada(createAdminClient(), activeOrg.orgId)}
