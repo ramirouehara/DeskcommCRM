@@ -46,3 +46,43 @@ export function calcularVenta(entrada: {
     costoUnitarioCents: producto.custo_cents,
   };
 }
+
+/** Lo que la regla necesita saber de la venta guardada. */
+export type VentaParaAnular = {
+  anulada: boolean;
+  cantidad: number;
+  totalCents: number;
+  /** Si al registrarse la venta restó stock: se devuelve solo lo que se restó. */
+  descontoStock: boolean;
+};
+
+export type ResultadoDeAnulacion =
+  | { ok: true; stockQueVuelve: number; egresoCents: number | null; motivo: string }
+  | { ok: false; error: "ya_anulada" | "motivo_obligatorio" };
+
+/**
+ * R15 — anular una venta: el stock vuelve y la caja se compensa con un egreso
+ * del mismo monto. Un regalo ($ 0) no movió la caja, así que no hay egreso.
+ * El motivo es obligatorio.
+ */
+export function calcularAnulacion(entrada: {
+  venta: VentaParaAnular;
+  motivo: string;
+}): ResultadoDeAnulacion {
+  const { venta } = entrada;
+  const motivo = entrada.motivo.trim();
+
+  if (venta.anulada) {
+    return { ok: false, error: "ya_anulada" };
+  }
+  if (motivo === "") {
+    return { ok: false, error: "motivo_obligatorio" };
+  }
+
+  return {
+    ok: true,
+    stockQueVuelve: venta.descontoStock ? venta.cantidad : 0,
+    egresoCents: venta.totalCents > 0 ? venta.totalCents : null,
+    motivo,
+  };
+}
