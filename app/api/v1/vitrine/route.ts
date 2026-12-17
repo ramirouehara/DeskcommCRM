@@ -16,13 +16,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
-const COLUNAS = "id, codigo, nome, controla_estoque, quantidade, fotos, created_at";
+const COLUNAS = "id, codigo, nome, categoria, controla_estoque, quantidade, fotos, created_at";
 const VALIDADE_DO_LINK = 3600;
 
 type Linha = {
   id: string;
   codigo: string;
   nome: string;
+  categoria: string | null;
   controla_estoque: boolean;
   quantidade: number;
   fotos: string[] | null;
@@ -75,6 +76,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       return {
         codigo: p.codigo,
         nome: p.nome,
+        categoria: p.categoria,
         controla_estoque: p.controla_estoque,
         quantidade: p.quantidade,
         foto_url: caminho ? (urls[caminho] ?? null) : null,

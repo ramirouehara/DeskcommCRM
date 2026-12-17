@@ -60,6 +60,7 @@ const linha = (extra: Record<string, unknown> = {}) => ({
   id: PRODUTO_ID,
   codigo: "BOCA-24",
   nome: "Camiseta Boca 2024",
+  categoria: "Boca",
   controla_estoque: true,
   quantidade: 3,
   fotos: [FOTO],
@@ -117,7 +118,7 @@ describe("GET /api/v1/vitrine", () => {
       ["organization_id", ORG_ID],
       ["ativo", true],
     ]);
-    expect(colunas).toBe("id, codigo, nome, controla_estoque, quantidade, fotos, created_at");
+    expect(colunas).toBe("id, codigo, nome, categoria, controla_estoque, quantidade, fotos, created_at");
   });
 
   it("devolve os campos públicos com o link assinado da capa", async () => {
@@ -132,6 +133,7 @@ describe("GET /api/v1/vitrine", () => {
         {
           codigo: "BOCA-24",
           nome: "Camiseta Boca 2024",
+          categoria: "Boca",
           controla_estoque: true,
           quantidade: 3,
           foto_url: `https://cdn.test/${FOTO}?t=1`,
@@ -156,6 +158,14 @@ describe("GET /api/v1/vitrine", () => {
     const resposta = await GET(pedido());
 
     expect((await resposta.json()).data[0].foto_url).toBeNull();
+  });
+
+  it("produto sem categoria sai com categoria nula", async () => {
+    autenticado([linha({ categoria: null })]);
+
+    const resposta = await GET(pedido());
+
+    expect((await resposta.json()).data[0].categoria).toBeNull();
   });
 
   it("responde 500 sem detalhes quando o banco falha", async () => {
