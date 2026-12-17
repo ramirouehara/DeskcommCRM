@@ -23,6 +23,7 @@ import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { COLUNAS_DO_PRODUTO, type Produto } from "@/lib/schemas/produtos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { contarVentasPorProducto } from "@/lib/ventas-de-productos/venta";
 
 import { ProdutosClient } from "./_client";
 import { FonteDoFeed } from "./_fonte-do-feed";
@@ -58,6 +59,8 @@ export default async function ProdutosPage({
   if (!activeOrg) redirect("/app");
 
   const podeEditar = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
+  // HU12: registran venta todos menos el usuario de solo lectura. La ruta lo vuelve a exigir.
+  const podeVender = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent;
 
   // Busca e página moram na URL: o servidor traz só a página pedida, de TODO o
   // catálogo. Antes eram os 500 primeiros, filtrados no navegador — o resto não
@@ -102,6 +105,24 @@ export default async function ProdutosPage({
     if (error) throw new Error(`Não consegui ler o catálogo: ${error.message}`);
     produtos = (data ?? []) as unknown as Produto[];
     total = count ?? produtos.length;
+  }
+
+  // HU12: el número de "Ventas (N)" de cada producto de esta página. Se piden
+  // juntas las ventas de los productos que se ven y se cuentan acá; las anuladas
+  // no suman. Si algún día un producto pasa de unas mil ventas, conviene un
+  // conteo agrupado en el banco (PostgREST corta las respuestas largas).
+  let ventasPorProducto: Record<string, number> = {};
+  if (produtos.length > 0) {
+    const { data: ventas, error: erroDasVentas } = await supabase
+      .from("catalog_product_sales")
+      .select("product_id, status")
+      .eq("organization_id", activeOrg.orgId)
+      .in(
+        "product_id",
+        produtos.map((p) => p.id),
+      );
+    if (erroDasVentas) throw new Error(`No pude leer las ventas: ${erroDasVentas.message}`);
+    ventasPorProducto = contarVentasPorProducto(ventas ?? []);
   }
 
   // O bucket é privado: a tela recebe URL assinada de 1 h, montada aqui. Só
@@ -153,6 +174,8 @@ export default async function ProdutosPage({
       buscaInicial={busca}
       urlsDasFotos={urlsDasFotos}
       podeEditar={podeEditar}
+      podeVender={podeVender}
+      ventasPorProducto={ventasPorProducto}
       capacidadeLigada={capacidadeLigada}
       apresentacaoLigada={await apresentacaoDoCatalogoLigada(createAdminClient(), activeOrg.orgId)}
       fonteDoFeed={fonteDoFeed}
