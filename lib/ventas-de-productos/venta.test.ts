@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   calcularAnulacion,
   calcularVenta,
+  mensajeSinStock,
   type ProductoParaVender,
   type VentaParaAnular,
 } from "./venta";
@@ -87,6 +88,16 @@ describe("calcularVenta", () => {
         precioUnitarioCents: 5_000_000,
       }),
     ).toEqual({ ok: true, totalCents: 5_000_000, costoUnitarioCents: null });
+  });
+});
+
+describe("mensajeSinStock", () => {
+  it.each([
+    [3, "Solo quedan 3 unidades."],
+    [1, "Solo queda 1 unidad."],
+    [0, "No quedan unidades."],
+  ])("con %i en stock dice %j", (disponible, mensaje) => {
+    expect(mensajeSinStock(disponible)).toBe(mensaje);
   });
 });
 

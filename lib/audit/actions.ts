@@ -1912,6 +1912,10 @@ export const AUDIT_ACTIONS = [
   // do número novo chegou a voltar a zero: é a pergunta "por que este número
   // começou a prospectar no primeiro dia?" respondida sem abrir o histórico.
   "channel.numero_trocado",
+  // Ventas de productos del catálogo (HU12 de Noventa Camisetas): registrar baja el
+  // stock y anota el ingreso; anular lo devuelve y anota el egreso, con el motivo.
+  "venta_de_producto.registrada",
+  "venta_de_producto.anulada",
 ] as const;
 
 /** Um código de auditoria. Derivado de `AUDIT_ACTIONS` — não redigite a lista. */
