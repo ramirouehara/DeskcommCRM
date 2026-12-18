@@ -136,9 +136,10 @@ describe("calcularAnulacionDeCompra", () => {
       calcularAnulacionDeCompra({
         compra: compraDeBoca(),
         ultimaCompraId: "compra-1",
+        motivo: "Cargué mal la cantidad",
         stockActual: 22,
       }),
-    ).toEqual({ ok: true, stockNuevo: 2, costoNuevoCents: 3_000_000, ingresoCents: 70_000_000 });
+    ).toEqual({ ok: true, stockNuevo: 2, costoNuevoCents: 3_000_000, ingresoCents: 70_000_000, motivo: "Cargué mal la cantidad" });
   });
 
   it("solo se anula la última compra del producto", () => {
@@ -146,6 +147,7 @@ describe("calcularAnulacionDeCompra", () => {
       calcularAnulacionDeCompra({
         compra: compraDeBoca(),
         ultimaCompraId: "compra-2",
+        motivo: "Cargué mal la cantidad",
         stockActual: 22,
       }),
     ).toEqual({ ok: false, error: "no_es_la_ultima" });
@@ -156,6 +158,7 @@ describe("calcularAnulacionDeCompra", () => {
       calcularAnulacionDeCompra({
         compra: compraDeBoca(),
         ultimaCompraId: "compra-1",
+        motivo: "Cargué mal la cantidad",
         stockActual: 15,
       }),
     ).toEqual({ ok: false, error: "unidades_vendidas" });
@@ -166,9 +169,10 @@ describe("calcularAnulacionDeCompra", () => {
       calcularAnulacionDeCompra({
         compra: compraDeBoca({ cantidad: 1, totalCents: 3_500_000, sumoStock: false, costoAnteriorCents: 4_000_000 }),
         ultimaCompraId: "compra-1",
+        motivo: "Cargué mal la cantidad",
         stockActual: 0,
       }),
-    ).toEqual({ ok: true, stockNuevo: 0, costoNuevoCents: 4_000_000, ingresoCents: 3_500_000 });
+    ).toEqual({ ok: true, stockNuevo: 0, costoNuevoCents: 4_000_000, ingresoCents: 3_500_000, motivo: "Cargué mal la cantidad" });
   });
 
   it("si el producto no tenía costo antes de la compra, vuelve a no tenerlo", () => {
@@ -176,9 +180,21 @@ describe("calcularAnulacionDeCompra", () => {
       calcularAnulacionDeCompra({
         compra: compraDeBoca({ costoAnteriorCents: null }),
         ultimaCompraId: "compra-1",
+        motivo: "Cargué mal la cantidad",
         stockActual: 20,
       }),
-    ).toEqual({ ok: true, stockNuevo: 0, costoNuevoCents: null, ingresoCents: 70_000_000 });
+    ).toEqual({ ok: true, stockNuevo: 0, costoNuevoCents: null, ingresoCents: 70_000_000, motivo: "Cargué mal la cantidad" });
+  });
+
+  it("pide un motivo para anular", () => {
+    expect(
+      calcularAnulacionDeCompra({
+        compra: compraDeBoca(),
+        ultimaCompraId: "compra-1",
+        motivo: "   ",
+        stockActual: 22,
+      }),
+    ).toEqual({ ok: false, error: "motivo_obligatorio" });
   });
 
   it("una compra anulada no se anula de nuevo", () => {
@@ -186,6 +202,7 @@ describe("calcularAnulacionDeCompra", () => {
       calcularAnulacionDeCompra({
         compra: compraDeBoca({ anulada: true }),
         ultimaCompraId: "compra-1",
+        motivo: "Cargué mal la cantidad",
         stockActual: 22,
       }),
     ).toEqual({ ok: false, error: "ya_anulada" });
@@ -202,6 +219,9 @@ describe("mensajeDeAnulacionDeCompraInvalida", () => {
     );
     expect(mensajeDeAnulacionDeCompraInvalida({ ok: false, error: "ya_anulada" })).toBe(
       "Esta compra ya está anulada.",
+    );
+    expect(mensajeDeAnulacionDeCompraInvalida({ ok: false, error: "motivo_obligatorio" })).toBe(
+      "Escribí el motivo de la anulación.",
     );
   });
 });

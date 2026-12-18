@@ -86,24 +86,35 @@ export type CompraParaAnular = {
 };
 
 export type ResultadoDeAnulacionDeCompra =
-  | { ok: true; stockNuevo: number; costoNuevoCents: number | null; ingresoCents: number | null }
-  | { ok: false; error: "ya_anulada" | "no_es_la_ultima" | "unidades_vendidas" };
+  | {
+      ok: true;
+      stockNuevo: number;
+      costoNuevoCents: number | null;
+      ingresoCents: number | null;
+      motivo: string;
+    }
+  | { ok: false; error: "ya_anulada" | "motivo_obligatorio" | "no_es_la_ultima" | "unidades_vendidas" };
 
 /**
  * R16 — anular una compra: solo la última del producto; el stock baja lo que
  * la compra sumó (sin quedar negativo), el costo vuelve al guardado y la caja
- * se compensa con un ingreso del mismo monto.
+ * se compensa con un ingreso del mismo monto. El motivo es obligatorio.
  */
 export function calcularAnulacionDeCompra(entrada: {
   compra: CompraParaAnular;
   /** La compra registrada (no anulada) más nueva de ese producto. */
   ultimaCompraId: string | null;
+  motivo: string;
   stockActual: number;
 }): ResultadoDeAnulacionDeCompra {
   const { compra, ultimaCompraId, stockActual } = entrada;
+  const motivo = entrada.motivo.trim();
 
   if (compra.anulada) {
     return { ok: false, error: "ya_anulada" };
+  }
+  if (motivo === "") {
+    return { ok: false, error: "motivo_obligatorio" };
   }
   if (compra.id !== ultimaCompraId) {
     return { ok: false, error: "no_es_la_ultima" };
@@ -119,6 +130,7 @@ export function calcularAnulacionDeCompra(entrada: {
     stockNuevo,
     costoNuevoCents: compra.costoAnteriorCents,
     ingresoCents: compra.totalCents > 0 ? compra.totalCents : null,
+    motivo,
   };
 }
 
@@ -130,5 +142,6 @@ export function mensajeDeAnulacionDeCompraInvalida(
   if (resultado.error === "unidades_vendidas") {
     return "No se puede anular: ya se vendieron unidades de esta compra.";
   }
+  if (resultado.error === "motivo_obligatorio") return "Escribí el motivo de la anulación.";
   return "Esta compra ya está anulada.";
 }
