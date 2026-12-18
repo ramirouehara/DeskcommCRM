@@ -13722,6 +13722,9 @@ export const DICIONARIO: Traducoes = {
   "sem preço no serviço": { es: "sin precio en el servicio" },
   "Faturar": { es: "Cerrar y cobrar" },
   "Faturamento": { es: "Facturación" },
+  "Quanto vendeu, quanto ganhou e quanto gastou no mês.": {
+    es: "Cuánto vendiste, cuánto ganaste y cuánto gastaste en el mes.",
+  },
   "Quanto entrou, de que forma, e quanto cada pessoa tem a receber.": {
     es: "Cuánto entró, de qué forma y cuánto le corresponde a cada persona.",
   },

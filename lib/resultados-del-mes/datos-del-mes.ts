@@ -24,10 +24,26 @@ export type DatosDelMes = {
   productos: ProductoDelCatalogo[];
 };
 
+const FORMATO_DEL_MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/**
+ * El mes que pide la dirección (`?mes=AAAA-MM`). Sin mes, o con uno inválido,
+ * el mes actual en Argentina.
+ */
+export function mesDeLaUrl(valor: string | undefined, ahora: Date = new Date()): string {
+  if (valor && FORMATO_DEL_MES.test(valor)) return valor;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+  }).format(ahora);
+}
+
 /** `mes` en formato `AAAA-MM`. El final del rango no se incluye. */
 export function rangoDelMes(mes: string) {
   const [anio, numeroDeMes] = mes.split("-").map(Number);
-  const siguiente = numeroDeMes === 12 ? `${anio + 1}-01` : `${anio}-${String(numeroDeMes + 1).padStart(2, "0")}`;
+  const siguiente =
+    numeroDeMes === 12 ? `${anio + 1}-01` : `${anio}-${String(numeroDeMes + 1).padStart(2, "0")}`;
   const desdeFecha = `${mes}-01`;
   const hastaFecha = `${siguiente}-01`;
   return {
@@ -38,7 +54,11 @@ export function rangoDelMes(mes: string) {
   };
 }
 
-export async function leerDatosDelMes(supabase: SupabaseClient, orgId: string, mes: string): Promise<DatosDelMes> {
+export async function leerDatosDelMes(
+  supabase: SupabaseClient,
+  orgId: string,
+  mes: string,
+): Promise<DatosDelMes> {
   const rango = rangoDelMes(mes);
 
   const [ventas, gastos, productos] = await Promise.all([
@@ -63,9 +83,12 @@ export async function leerDatosDelMes(supabase: SupabaseClient, orgId: string, m
       .eq("organization_id", orgId),
   ]);
 
-  if (ventas.error) throw new Error(`No se pudieron leer las ventas del mes: ${ventas.error.message}`);
-  if (gastos.error) throw new Error(`No se pudieron leer los gastos del mes: ${gastos.error.message}`);
-  if (productos.error) throw new Error(`No se pudieron leer los productos: ${productos.error.message}`);
+  if (ventas.error)
+    throw new Error(`No se pudieron leer las ventas del mes: ${ventas.error.message}`);
+  if (gastos.error)
+    throw new Error(`No se pudieron leer los gastos del mes: ${gastos.error.message}`);
+  if (productos.error)
+    throw new Error(`No se pudieron leer los productos: ${productos.error.message}`);
 
   return {
     ventas: (ventas.data ?? []).map((v) => ({

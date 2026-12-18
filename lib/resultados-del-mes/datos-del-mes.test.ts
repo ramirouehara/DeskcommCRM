@@ -5,12 +5,14 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { leerDatosDelMes, rangoDelMes } from "./datos-del-mes";
+import { leerDatosDelMes, mesDeLaUrl, rangoDelMes } from "./datos-del-mes";
 
 type Llamada = [metodo: string, ...args: unknown[]];
 
 /** Cliente simulado: anota cada llamada por tabla y devuelve las filas dadas. */
-function clienteSimulado(respuestas: Record<string, { data: unknown[] | null; error: { message: string } | null }>) {
+function clienteSimulado(
+  respuestas: Record<string, { data: unknown[] | null; error: { message: string } | null }>,
+) {
   const llamadas: Record<string, Llamada[]> = {};
   const cliente = {
     from(tabla: string) {
@@ -48,11 +50,31 @@ describe("rangoDelMes", () => {
   });
 });
 
+describe("mesDeLaUrl", () => {
+  const hoy = new Date("2026-12-18T15:00:00Z");
+
+  it("usa el mes de la dirección si es válido", () => {
+    expect(mesDeLaUrl("2026-03", hoy)).toBe("2026-03");
+  });
+
+  it("sin mes, o con uno inválido, usa el mes actual", () => {
+    expect(mesDeLaUrl(undefined, hoy)).toBe("2026-12");
+    expect(mesDeLaUrl("2026-13", hoy)).toBe("2026-12");
+    expect(mesDeLaUrl("marzo", hoy)).toBe("2026-12");
+  });
+
+  it("el mes actual es el de Argentina: el 1/1 a las 01:00 UTC todavía es diciembre", () => {
+    expect(mesDeLaUrl(undefined, new Date("2027-01-01T01:00:00Z"))).toBe("2026-12");
+  });
+});
+
 describe("leerDatosDelMes", () => {
   it("trae solo las ventas registradas de la organización en el mes", async () => {
     const { cliente, llamadas } = clienteSimulado({
       catalog_product_sales: {
-        data: [{ product_id: "boca", quantity: 2, unit_price_cents: 5_000_000, unit_cost_cents: null }],
+        data: [
+          { product_id: "boca", quantity: 2, unit_price_cents: 5_000_000, unit_cost_cents: null },
+        ],
         error: null,
       },
       financial_entries: sinFilas,
@@ -76,7 +98,10 @@ describe("leerDatosDelMes", () => {
   it("trae como gastos los egresos manuales y recurrentes del mes, pagados o pendientes", async () => {
     const { cliente, llamadas } = clienteSimulado({
       catalog_product_sales: sinFilas,
-      financial_entries: { data: [{ amount_cents: 1_000_000 }, { amount_cents: 2_000_000 }], error: null },
+      financial_entries: {
+        data: [{ amount_cents: 1_000_000 }, { amount_cents: 2_000_000 }],
+        error: null,
+      },
       catalog_products: sinFilas,
     });
 
@@ -98,7 +123,15 @@ describe("leerDatosDelMes", () => {
       catalog_product_sales: sinFilas,
       financial_entries: sinFilas,
       catalog_products: {
-        data: [{ id: "boca", nome: "Boca 2026", controla_estoque: true, quantidade: 4, custo_cents: 3_000_000 }],
+        data: [
+          {
+            id: "boca",
+            nome: "Boca 2026",
+            controla_estoque: true,
+            quantidade: 4,
+            custo_cents: 3_000_000,
+          },
+        ],
         error: null,
       },
     });
@@ -110,7 +143,13 @@ describe("leerDatosDelMes", () => {
       ["eq", "organization_id", "org-1"],
     ]);
     expect(datos.productos).toEqual([
-      { productoId: "boca", nombre: "Boca 2026", controlaStock: true, unidades: 4, costoUnitarioCents: 3_000_000 },
+      {
+        productoId: "boca",
+        nombre: "Boca 2026",
+        controlaStock: true,
+        unidades: 4,
+        costoUnitarioCents: 3_000_000,
+      },
     ]);
   });
 

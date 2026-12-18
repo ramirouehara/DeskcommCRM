@@ -12,7 +12,12 @@ import { gananciaPorProducto, resultadoDelMes, valorDelStock } from "./resultado
 describe("resultadoDelMes", () => {
   it("2 de Boca a $ 50.000 con costo $ 30.000 y $ 10.000 de envíos dan $ 30.000", () => {
     const ventas = [
-      { productoId: "boca", cantidad: 2, precioUnitarioCents: 5_000_000, costoUnitarioCents: 3_000_000 },
+      {
+        productoId: "boca",
+        cantidad: 2,
+        precioUnitarioCents: 5_000_000,
+        costoUnitarioCents: 3_000_000,
+      },
     ];
 
     const r = resultadoDelMes(ventas, [1_000_000]);
@@ -30,7 +35,12 @@ describe("resultadoDelMes", () => {
 
   it("si los gastos superan la ganancia bruta, el resultado es negativo (pérdida)", () => {
     const ventas = [
-      { productoId: "boca", cantidad: 2, precioUnitarioCents: 5_000_000, costoUnitarioCents: 3_000_000 },
+      {
+        productoId: "boca",
+        cantidad: 2,
+        precioUnitarioCents: 5_000_000,
+        costoUnitarioCents: 3_000_000,
+      },
     ];
 
     const r = resultadoDelMes(ventas, [5_000_000]);
@@ -41,8 +51,18 @@ describe("resultadoDelMes", () => {
 
   it("una venta sin costo cargado cuenta con costo $ 0 y se informa para el aviso", () => {
     const ventas = [
-      { productoId: "boca", cantidad: 1, precioUnitarioCents: 5_000_000, costoUnitarioCents: 3_000_000 },
-      { productoId: "racing", cantidad: 1, precioUnitarioCents: 4_500_000, costoUnitarioCents: null },
+      {
+        productoId: "boca",
+        cantidad: 1,
+        precioUnitarioCents: 5_000_000,
+        costoUnitarioCents: 3_000_000,
+      },
+      {
+        productoId: "racing",
+        cantidad: 1,
+        precioUnitarioCents: 4_500_000,
+        costoUnitarioCents: null,
+      },
     ];
 
     const r = resultadoDelMes(ventas, []);
@@ -54,8 +74,18 @@ describe("resultadoDelMes", () => {
 
   it("dos ventas sin costo del mismo producto nombran al producto una sola vez", () => {
     const ventas = [
-      { productoId: "racing", cantidad: 1, precioUnitarioCents: 4_500_000, costoUnitarioCents: null },
-      { productoId: "racing", cantidad: 2, precioUnitarioCents: 4_500_000, costoUnitarioCents: null },
+      {
+        productoId: "racing",
+        cantidad: 1,
+        precioUnitarioCents: 4_500_000,
+        costoUnitarioCents: null,
+      },
+      {
+        productoId: "racing",
+        cantidad: 2,
+        precioUnitarioCents: 4_500_000,
+        costoUnitarioCents: null,
+      },
     ];
 
     const r = resultadoDelMes(ventas, []);
@@ -84,8 +114,18 @@ describe("resultadoDelMes", () => {
 describe("gananciaPorProducto", () => {
   it("ordena de mayor a menor ganancia aunque se haya vendido después", () => {
     const ventas = [
-      { productoId: "river", cantidad: 1, precioUnitarioCents: 4_000_000, costoUnitarioCents: 2_500_000 },
-      { productoId: "boca", cantidad: 3, precioUnitarioCents: 5_000_000, costoUnitarioCents: 3_000_000 },
+      {
+        productoId: "river",
+        cantidad: 1,
+        precioUnitarioCents: 4_000_000,
+        costoUnitarioCents: 2_500_000,
+      },
+      {
+        productoId: "boca",
+        cantidad: 3,
+        precioUnitarioCents: 5_000_000,
+        costoUnitarioCents: 3_000_000,
+      },
     ];
 
     expect(gananciaPorProducto(ventas)).toEqual([
@@ -96,8 +136,18 @@ describe("gananciaPorProducto", () => {
 
   it("junta en una fila las ventas del mismo producto", () => {
     const ventas = [
-      { productoId: "boca", cantidad: 1, precioUnitarioCents: 5_000_000, costoUnitarioCents: 3_000_000 },
-      { productoId: "boca", cantidad: 2, precioUnitarioCents: 4_500_000, costoUnitarioCents: 3_000_000 },
+      {
+        productoId: "boca",
+        cantidad: 1,
+        precioUnitarioCents: 5_000_000,
+        costoUnitarioCents: 3_000_000,
+      },
+      {
+        productoId: "boca",
+        cantidad: 2,
+        precioUnitarioCents: 4_500_000,
+        costoUnitarioCents: 3_000_000,
+      },
     ];
 
     expect(gananciaPorProducto(ventas)).toEqual([
@@ -107,7 +157,12 @@ describe("gananciaPorProducto", () => {
 
   it("una venta sin costo cuenta con costo $ 0 en la ganancia del producto", () => {
     const ventas = [
-      { productoId: "racing", cantidad: 1, precioUnitarioCents: 4_500_000, costoUnitarioCents: null },
+      {
+        productoId: "racing",
+        cantidad: 1,
+        precioUnitarioCents: 4_500_000,
+        costoUnitarioCents: null,
+      },
     ];
 
     expect(gananciaPorProducto(ventas)).toEqual([
