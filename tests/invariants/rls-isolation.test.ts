@@ -550,6 +550,17 @@ beforeAll(() => {
             values (v_org, v_contact, 5, 'RLS invariant ponto', v_sale);
         end if;
 
+        -- migration 9727 (HU12 de Noventa Camisetas) — venta de un producto del
+        -- catálogo. Un regalo ($ 0) no necesita forma de pago ni movimiento.
+        if not exists (select 1 from public.catalog_product_sales where organization_id = v_org) then
+          insert into public.catalog_product_sales
+            (organization_id, product_id, quantity, unit_price_cents, total_cents,
+             currency, stock_discounted)
+            values (v_org,
+                    (select id from public.catalog_products where organization_id = v_org limit 1),
+                    1, 0, 0, 'BRL', false);
+        end if;
+
         -- migration 0372 — a conexão com o PostgreSQL externo. As três colunas
         -- de senha são bytea not null e a cifra é do APP (AES-GCM), não do
         -- banco: aqui vai um envelope QUALQUER, porque o que se mede é a cerca
@@ -771,6 +782,8 @@ beforeAll(() => {
  * cabeçalho do caso de `contact_field_proposals` abaixo.
  */
 export const TABLES = [
+  // migration 9727 (HU12 de Noventa Camisetas) — venta de un producto del catálogo.
+  "catalog_product_sales",
   // migration 9678 (#4075) — comentário público do Instagram como fato do CRM.
   "channel_comments",
   // migration 9336 (#3118, primeira parte) — a mensagem agendada na conversa. A
