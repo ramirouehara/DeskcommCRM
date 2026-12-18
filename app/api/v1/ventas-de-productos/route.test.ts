@@ -288,6 +288,8 @@ describe("GET /api/v1/ventas-de-productos", () => {
     expect(pedido.tabla).toBe("catalog_product_sales");
     expect(pedido.columnas).toContain("payment_methods(name)");
     expect(pedido.columnas).toContain("contacts(name, display_name)");
+    // La lista dice si al anular vuelve stock: solo vuelve lo que la venta restó.
+    expect(pedido.columnas).toContain("stock_discounted");
     expect(pedido.filtros).toEqual([
       ["organization_id", ORG_ID],
       ["product_id", PRODUCTO_ID],

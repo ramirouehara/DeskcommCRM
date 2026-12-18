@@ -15,6 +15,7 @@ import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 
 import { EdicaoDoProduto } from "./_edicao";
 import { RegistrarVenta } from "./_registrar-venta";
+import { VentasDelProducto } from "./_ventas-del-producto";
 
 interface Textos {
   titulo: string;
@@ -233,6 +234,7 @@ export function ProdutosClient({
   urlsDasFotos,
   podeEditar,
   podeVender = false,
+  podeAnular = false,
   ventasPorProducto = {},
   capacidadeLigada = false,
   apresentacaoLigada = false,
@@ -250,6 +252,8 @@ export function ProdutosClient({
   podeEditar: boolean;
   /** HU12: todos menos el usuario de solo lectura. */
   podeVender?: boolean;
+  /** HU12: solo Gerente o Administrador. */
+  podeAnular?: boolean;
   /** HU12: cuántas ventas (no anuladas) tiene cada producto de esta página. */
   ventasPorProducto?: Record<string, number>;
   /** A chave da empresa (`capacidade_do_produto`). Desligada, o campo não aparece. */
@@ -284,6 +288,7 @@ export function ProdutosClient({
   const [fotosAbertas, setFotosAbertas] = React.useState<string | null>(null);
   const [editando, setEditando] = React.useState<string | null>(null);
   const [vendiendo, setVendiendo] = React.useState<string | null>(null);
+  const [viendoVentas, setViendoVentas] = React.useState<string | null>(null);
 
   // A busca vai à URL — e a URL, ao servidor, que procura no catálogo INTEIRO.
   // Antes ela filtrava no navegador só os 500 que a página tinha trazido.
@@ -664,12 +669,16 @@ export function ProdutosClient({
                   Registrar venta
                 </Button>
               ) : null}
-              <span
-                className="shrink-0 text-sm text-muted-foreground tabular-nums"
+              <Button
+                variant="outline"
+                size="sm"
+                className="tabular-nums"
+                onClick={() => setViendoVentas((v) => (v === p.id ? null : p.id))}
+                aria-expanded={viendoVentas === p.id}
                 data-testid={`ventas-${p.codigo}`}
               >
                 Ventas ({ventasPorProducto[p.id] ?? 0})
-              </span>
+              </Button>
               {podeEditar ? (
                 // Grupo próprio para as ações: sozinhas elas não cabem ao lado do
                 // preço em 375 px, e como itens soltos da linha quebravam em
@@ -709,7 +718,15 @@ export function ProdutosClient({
             </div>
             {podeVender && vendiendo === p.id ? (
               // `key` por lo mismo que el panel de Editar: al cambiar de producto, el formulario arranca de cero.
-              <RegistrarVenta key={p.id} produto={p} aoFechar={() => setVendiendo(null)} />
+              <RegistrarVenta
+                key={p.id}
+                produto={p}
+                aoFechar={() => setVendiendo(null)}
+                aoVerVentas={() => setViendoVentas(p.id)}
+              />
+            ) : null}
+            {viendoVentas === p.id ? (
+              <VentasDelProducto key={p.id} produto={p} podeAnular={podeAnular} />
             ) : null}
             {podeEditar && fotosAbertas === p.id ? (
               <FotosDoProduto produto={p} urls={urlsDasFotos} />
