@@ -624,9 +624,11 @@ export function ProdutosClient({
               `md` a linha passa a quebrar: nome e preço em cima, ações embaixo,
               ancoradas à direita e com `flex-wrap` próprio se ainda faltar
               espaço. Tudo em `max-md:` — de `md` para cima a lista é a de sempre.
+              HU12: con "Registrar venta" y "Ventas (N)" la fila tampoco entra entre
+              `md` y `xl` (el menú lateral ocupa lugar), así que el corte pasa a `xl`.
             */}
             <div
-              className="flex items-center gap-4 p-3 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1"
+              className="flex items-center gap-4 p-3 max-xl:flex-wrap max-xl:gap-x-3 max-xl:gap-y-1"
             >
               {capa ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -658,63 +660,73 @@ export function ProdutosClient({
               <span className="shrink-0 tabular-nums font-medium">
                 {formatCents(p.preco_cents, p.moeda)}
               </span>
-              {podeVender ? (
-                <Button
-                  size="sm"
-                  onClick={() => setVendiendo((v) => (v === p.id ? null : p.id))}
-                  disabled={sinStock(p)}
-                  aria-expanded={vendiendo === p.id}
-                  data-testid={`vender-${p.codigo}`}
-                >
-                  Registrar venta
-                </Button>
-              ) : null}
-              <Button
-                variant="outline"
-                size="sm"
-                className="tabular-nums"
-                onClick={() => setViendoVentas((v) => (v === p.id ? null : p.id))}
-                aria-expanded={viendoVentas === p.id}
-                data-testid={`ventas-${p.codigo}`}
+              {/*
+                Todas las acciones (ventas y las de editar) van en un solo grupo: sueltas
+                en la fila le quitaban lugar al nombre hasta cortarlo. Debajo de `xl`
+                bajan juntas a una línea propia, ancladas a la derecha.
+              */}
+              <div
+                className="flex items-center gap-4 max-xl:w-full max-xl:flex-wrap max-xl:justify-end max-xl:gap-x-2 max-xl:gap-y-1"
+                data-testid={`acciones-${p.codigo}`}
               >
-                Ventas ({ventasPorProducto[p.id] ?? 0})
-              </Button>
-              {podeEditar ? (
-                // Grupo próprio para as ações: sozinhas elas não cabem ao lado do
-                // preço em 375 px, e como itens soltos da linha quebravam em
-                // qualquer lugar. Aqui elas descem juntas (w-full abaixo de `md`)
-                // e, se nem assim couberem, quebram entre si em vez de vazar.
-                <div
-                  className="flex items-center gap-4 max-md:w-full max-md:flex-wrap max-md:justify-end max-md:gap-x-2 max-md:gap-y-1"
+                {podeVender ? (
+                  <Button
+                    size="sm"
+                    onClick={() => setVendiendo((v) => (v === p.id ? null : p.id))}
+                    disabled={sinStock(p)}
+                    aria-expanded={vendiendo === p.id}
+                    data-testid={`vender-${p.codigo}`}
+                  >
+                    Registrar venta
+                  </Button>
+                ) : null}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="tabular-nums"
+                  onClick={() => setViendoVentas((v) => (v === p.id ? null : p.id))}
+                  aria-expanded={viendoVentas === p.id}
+                  data-testid={`ventas-${p.codigo}`}
                 >
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setEditando((v) => (v === p.id ? null : p.id))}
-                    aria-expanded={editando === p.id}
-                    data-testid={`editar-${p.codigo}`}
+                  Ventas ({ventasPorProducto[p.id] ?? 0})
+                </Button>
+                {podeEditar ? (
+                  // Grupo próprio para as ações: sozinhas elas não cabem ao lado do
+                  // preço em 375 px, e como itens soltos da linha quebravam em
+                  // qualquer lugar. Aqui elas descem juntas (o grupo de fora, abaixo de `xl`)
+                  // e, se nem assim couberem, quebram entre si em vez de vazar.
+                  <div
+                    className="flex items-center gap-4 max-xl:flex-wrap max-xl:gap-x-2 max-xl:gap-y-1"
                   >
-                    {t("Editar")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setFotosAbertas((v) => (v === p.id ? null : p.id))}
-                    aria-expanded={fotosAbertas === p.id}
-                    data-testid={`abrir-fotos-${p.codigo}`}
-                  >
-                    {t("Fotos")} ({p.fotos?.length ?? 0})
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void alternarAtivo(p)}
-                    data-testid={`alternar-${p.codigo}`}
-                  >
-                    {t(p.ativo ? "Desativar" : "Reativar")}
-                  </Button>
-                </div>
-              ) : null}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setEditando((v) => (v === p.id ? null : p.id))}
+                      aria-expanded={editando === p.id}
+                      data-testid={`editar-${p.codigo}`}
+                    >
+                      {t("Editar")}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setFotosAbertas((v) => (v === p.id ? null : p.id))}
+                      aria-expanded={fotosAbertas === p.id}
+                      data-testid={`abrir-fotos-${p.codigo}`}
+                    >
+                      {t("Fotos")} ({p.fotos?.length ?? 0})
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void alternarAtivo(p)}
+                      data-testid={`alternar-${p.codigo}`}
+                    >
+                      {t(p.ativo ? "Desativar" : "Reativar")}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
             </div>
             {podeVender && vendiendo === p.id ? (
               // `key` por lo mismo que el panel de Editar: al cambiar de producto, el formulario arranca de cero.
