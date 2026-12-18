@@ -69,6 +69,8 @@ describe("Registrar venta", () => {
     fireEvent.change(screen.getByTestId("venta-cantidad"), { target: { value: "4" } });
     expect(screen.getByTestId("venta-error").textContent).toBe("Solo quedan 3 unidades.");
     expect(screen.getByTestId("venta-registrar")).toHaveProperty("disabled", true);
+    // Sin venta válida no hay total: "$ 0,00" parecería un regalo.
+    expect(screen.getByTestId("venta-total").textContent).toBe("—");
   });
 
   it("registra 2 por transferencia y avisa lo que pasó", async () => {

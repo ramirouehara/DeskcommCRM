@@ -237,7 +237,8 @@ export function RegistrarVenta({
         <div className="text-sm">
           <span className="text-muted-foreground">Total:</span>{" "}
           <strong className="text-lg tabular-nums" data-testid="venta-total">
-            {formatCents(totalCents, produto.moeda)}
+            {/* Sin venta válida no hay total: "$ 0,00" parecería un regalo. */}
+            {venta.ok ? formatCents(totalCents, produto.moeda) : "—"}
           </strong>
           <span className="block text-xs text-muted-foreground">
             {esRegalo ? "Es un regalo: baja el stock y no entra nada a la caja." : "Entra a la caja como ingreso."}
