@@ -14,6 +14,7 @@ import { formatCents } from "@/lib/money";
 import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 
 import { EdicaoDoProduto } from "./_edicao";
+import { RegistrarVenta } from "./_registrar-venta";
 
 interface Textos {
   titulo: string;
@@ -218,6 +219,11 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
   );
 }
 
+/** HU12: sin unidades, la camiseta no se puede vender (y la página pública dice "Sin stock"). */
+function sinStock(p: Produto): boolean {
+  return p.controla_estoque && p.quantidade <= 0;
+}
+
 export function ProdutosClient({
   inicial,
   total,
@@ -226,6 +232,8 @@ export function ProdutosClient({
   buscaInicial,
   urlsDasFotos,
   podeEditar,
+  podeVender = false,
+  ventasPorProducto = {},
   capacidadeLigada = false,
   apresentacaoLigada = false,
   fonteDoFeed = null,
@@ -240,6 +248,10 @@ export function ProdutosClient({
   buscaInicial: string;
   urlsDasFotos: Record<string, string>;
   podeEditar: boolean;
+  /** HU12: todos menos el usuario de solo lectura. */
+  podeVender?: boolean;
+  /** HU12: cuántas ventas (no anuladas) tiene cada producto de esta página. */
+  ventasPorProducto?: Record<string, number>;
   /** A chave da empresa (`capacidade_do_produto`). Desligada, o campo não aparece. */
   capacidadeLigada?: boolean;
   apresentacaoLigada?: boolean;
@@ -271,6 +283,7 @@ export function ProdutosClient({
   const arquivoRef = React.useRef<HTMLInputElement>(null);
   const [fotosAbertas, setFotosAbertas] = React.useState<string | null>(null);
   const [editando, setEditando] = React.useState<string | null>(null);
+  const [vendiendo, setVendiendo] = React.useState<string | null>(null);
 
   // A busca vai à URL — e a URL, ao servidor, que procura no catálogo INTEIRO.
   // Antes ela filtrava no navegador só os 500 que a página tinha trazido.
@@ -629,8 +642,33 @@ export function ProdutosClient({
                   {p.descricao?.trim() ? "" : ` · ${t("sem descrição")}`}
                 </p>
               </div>
+              {sinStock(p) ? (
+                <span
+                  className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                  data-testid={`sin-stock-${p.codigo}`}
+                >
+                  Sin stock
+                </span>
+              ) : null}
               <span className="shrink-0 tabular-nums font-medium">
                 {formatCents(p.preco_cents, p.moeda)}
+              </span>
+              {podeVender ? (
+                <Button
+                  size="sm"
+                  onClick={() => setVendiendo((v) => (v === p.id ? null : p.id))}
+                  disabled={sinStock(p)}
+                  aria-expanded={vendiendo === p.id}
+                  data-testid={`vender-${p.codigo}`}
+                >
+                  Registrar venta
+                </Button>
+              ) : null}
+              <span
+                className="shrink-0 text-sm text-muted-foreground tabular-nums"
+                data-testid={`ventas-${p.codigo}`}
+              >
+                Ventas ({ventasPorProducto[p.id] ?? 0})
               </span>
               {podeEditar ? (
                 // Grupo próprio para as ações: sozinhas elas não cabem ao lado do
@@ -669,6 +707,10 @@ export function ProdutosClient({
                 </div>
               ) : null}
             </div>
+            {podeVender && vendiendo === p.id ? (
+              // `key` por lo mismo que el panel de Editar: al cambiar de producto, el formulario arranca de cero.
+              <RegistrarVenta key={p.id} produto={p} aoFechar={() => setVendiendo(null)} />
+            ) : null}
             {podeEditar && fotosAbertas === p.id ? (
               <FotosDoProduto produto={p} urls={urlsDasFotos} />
             ) : null}

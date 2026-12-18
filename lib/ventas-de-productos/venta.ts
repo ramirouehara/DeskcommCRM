@@ -54,6 +54,13 @@ export function mensajeSinStock(disponible: number): string {
   return `Solo quedan ${disponible} unidades.`;
 }
 
+/** Por qué no se puede registrar la venta, dicho para la pantalla. */
+export function mensajeDeVentaInvalida(resultado: Extract<ResultadoDeVenta, { ok: false }>): string {
+  if (resultado.error === "sin_stock") return mensajeSinStock(resultado.disponible);
+  if (resultado.error === "cantidad_invalida") return "La cantidad tiene que ser 1 o más.";
+  return "El precio no es válido.";
+}
+
 /** Lo que la regla necesita saber de la venta guardada. */
 export type VentaParaAnular = {
   anulada: boolean;
@@ -92,4 +99,20 @@ export function calcularAnulacion(entrada: {
     egresoCents: venta.totalCents > 0 ? venta.totalCents : null,
     motivo,
   };
+}
+
+/** Lo que el conteo necesita de cada venta guardada (`catalog_product_sales`). */
+export type VentaParaContar = { product_id: string; status: string };
+
+/**
+ * El número de "Ventas (N)" de cada producto en la lista de Productos.
+ * Solo cuentan las ventas que valen: las anuladas no suman.
+ */
+export function contarVentasPorProducto(ventas: VentaParaContar[]): Record<string, number> {
+  const conteo: Record<string, number> = {};
+  for (const venta of ventas) {
+    if (venta.status !== "registered") continue;
+    conteo[venta.product_id] = (conteo[venta.product_id] ?? 0) + 1;
+  }
+  return conteo;
 }

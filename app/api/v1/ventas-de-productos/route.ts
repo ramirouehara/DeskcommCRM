@@ -19,7 +19,11 @@ import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { createClient } from "@/lib/supabase/server";
-import { calcularVenta, mensajeSinStock } from "@/lib/ventas-de-productos/venta";
+import {
+  calcularVenta,
+  mensajeDeVentaInvalida,
+  mensajeSinStock,
+} from "@/lib/ventas-de-productos/venta";
 
 export const dynamic = "force-dynamic";
 
@@ -99,14 +103,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     precioUnitarioCents: datos.precio_unitario_cents,
   });
   if (!venta.ok) {
-    if (venta.error === "sin_stock") {
-      return fail("conflict", mensajeSinStock(venta.disponible), 409, { requestId });
-    }
-    const texto =
-      venta.error === "cantidad_invalida"
-        ? "La cantidad tiene que ser 1 o más."
-        : "El precio no es válido.";
-    return fail("validation_failed", texto, 422, { requestId });
+    const [code, status] = venta.error === "sin_stock" ? ["conflict", 409] : ["validation_failed", 422];
+    return fail(code, mensajeDeVentaInvalida(venta), status, { requestId });
   }
   if (venta.totalCents > 0 && !datos.forma_de_pago_id) {
     return fail("validation_failed", "Elegí la forma de pago.", 422, { requestId });

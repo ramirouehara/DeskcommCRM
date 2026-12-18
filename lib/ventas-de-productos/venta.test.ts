@@ -11,6 +11,8 @@ import { describe, expect, it } from "vitest";
 import {
   calcularAnulacion,
   calcularVenta,
+  contarVentasPorProducto,
+  mensajeDeVentaInvalida,
   mensajeSinStock,
   type ProductoParaVender,
   type VentaParaAnular,
@@ -152,5 +154,51 @@ describe("calcularAnulacion", () => {
     expect(
       calcularAnulacion({ venta: ventaDeBoca({ anulada: true }), motivo: "Otra vez" }),
     ).toEqual({ ok: false, error: "ya_anulada" });
+  });
+});
+
+describe("Ventas (N): cuántas ventas tiene cada producto", () => {
+  it("cuenta las ventas de cada producto", () => {
+    expect(
+      contarVentasPorProducto([
+        { product_id: "boca", status: "registered" },
+        { product_id: "boca", status: "registered" },
+        { product_id: "river", status: "registered" },
+      ]),
+    ).toEqual({ boca: 2, river: 1 });
+  });
+
+  it("las ventas anuladas no suman", () => {
+    expect(
+      contarVentasPorProducto([
+        { product_id: "boca", status: "registered" },
+        { product_id: "boca", status: "voided" },
+        { product_id: "river", status: "voided" },
+      ]),
+    ).toEqual({ boca: 1 });
+  });
+
+  it("sin ventas, no hay números", () => {
+    expect(contarVentasPorProducto([])).toEqual({});
+  });
+});
+
+describe("el mensaje de una venta que no se puede registrar", () => {
+  it("cantidad inválida", () => {
+    expect(mensajeDeVentaInvalida({ ok: false, error: "cantidad_invalida" })).toBe(
+      "La cantidad tiene que ser 1 o más.",
+    );
+  });
+
+  it("precio inválido", () => {
+    expect(mensajeDeVentaInvalida({ ok: false, error: "precio_invalido" })).toBe(
+      "El precio no es válido.",
+    );
+  });
+
+  it("sin stock, dice cuántas quedan", () => {
+    expect(mensajeDeVentaInvalida({ ok: false, error: "sin_stock", disponible: 3 })).toBe(
+      "Solo quedan 3 unidades.",
+    );
   });
 });
