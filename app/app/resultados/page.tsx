@@ -250,13 +250,21 @@ function Linea({
  */
 function MontoGrande({ texto, color }: { texto: string; color: string }) {
   const partes = /^(.*?)([\d.]+)(,\d+)?$/.exec(texto);
-  if (!partes) return <p className={`text-6xl font-extralight tabular-nums ${color}`}>{texto}</p>;
+  if (!partes) return <p className={`text-5xl font-extralight tabular-nums ${color}`}>{texto}</p>;
   const [, antes, entero, centavos] = partes;
   return (
-    <p className={`flex items-baseline gap-2 leading-none tabular-nums ${color}`}>
-      <span className="text-2xl font-light opacity-70">{antes.trim()}</span>
-      <span className="text-6xl font-extralight tracking-tight">{entero}</span>
-      {centavos ? <span className="text-2xl font-extralight opacity-60">{centavos}</span> : null}
+    <p
+      className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-none tabular-nums ${color}`}
+    >
+      <span className="text-2xl font-light whitespace-nowrap opacity-70">{antes.trim()}</span>
+      <span className="whitespace-nowrap">
+        <span className="text-4xl font-extralight tracking-tight lg:text-5xl 2xl:text-6xl">
+          {entero}
+        </span>
+        {centavos ? (
+          <span className="ml-1 text-2xl font-extralight opacity-60">{centavos}</span>
+        ) : null}
+      </span>
     </p>
   );
 }
