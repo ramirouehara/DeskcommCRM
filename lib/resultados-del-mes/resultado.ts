@@ -90,7 +90,10 @@ export type ProductoEnStock = {
  * Stock: unidades que quedan y cuánto valen al costo actual. Los productos
  * que no controlan stock no cuentan; uno sin costo vale $ 0.
  */
-export function valorDelStock(productos: ProductoEnStock[]): { unidades: number; valorCents: number } {
+export function valorDelStock(productos: ProductoEnStock[]): {
+  unidades: number;
+  valorCents: number;
+} {
   const conStock = productos.filter((p) => p.controlaStock);
   return {
     unidades: sumar(conStock.map((p) => p.unidades)),

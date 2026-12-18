@@ -959,6 +959,21 @@ export const NAV_CATALOG = [
     minRole: "viewer",
   },
   {
+    // HU14 de Noventa Camisetas: el resultado del mes (ventas, costo de lo
+    // vendido, otros gastos), la ganancia por producto y el stock al costo.
+    // Solo Gerente y Administrador: muestra cuánto gana el negocio. La página
+    // vuelve a exigir el rol.
+    href: "/app/resultados",
+    label: "Resultados",
+    description: "Quanto vendeu, quanto ganhou e quanto gastou no mês.",
+    icon: "ChartLineUp",
+    group: "analise",
+    section: "Dinheiro",
+    minRole: "manager",
+    // En el menú lateral a pedido de Ramiro: el dueño la abre seguido.
+    sidebar: true,
+  },
+  {
     // Módulo opcional (ADR-0002), fonte `modulos_instalados` — a porta só existe
     // depois que o administrador da instalação instala `honorarios` em
     // `/admin/modulos`. Mesmo mecanismo genérico de `banco_externo` acima, só
@@ -1155,7 +1170,8 @@ export const NAV_CATALOG = [
     icon: "ClockCounterClockwise",
     group: "analise",
     section: "Os números do período",
-    sidebar: true,
+    // Sin `sidebar`: le dejó el lugar a "Resultados" (HU14 de Noventa
+    // Camisetas), a pedido de Ramiro. El menú lateral tiene tope de 15.
   },
   {
     // Em Análise, e não em Atendimento: porta de módulo mora em grupo com hub
