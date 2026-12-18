@@ -47,6 +47,13 @@ export function calcularVenta(entrada: {
   };
 }
 
+/** El aviso de R14 cuando no alcanza el stock, en singular o plural. */
+export function mensajeSinStock(disponible: number): string {
+  if (disponible <= 0) return "No quedan unidades.";
+  if (disponible === 1) return "Solo queda 1 unidad.";
+  return `Solo quedan ${disponible} unidades.`;
+}
+
 /** Lo que la regla necesita saber de la venta guardada. */
 export type VentaParaAnular = {
   anulada: boolean;
