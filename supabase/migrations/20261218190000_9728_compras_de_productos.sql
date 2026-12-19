@@ -96,6 +96,10 @@ grant all on public.catalog_product_purchases to service_role;
 -- el producto no controla stock, el costo es el precio de la compra. Con stock
 -- y sin costo cargado no se compra: no se inventa un costo.
 --
+-- La fecha del movimiento es la de HOY en el huso de la organización (el de
+-- `fn_mes_de_custo`). El valor por defecto de `entry_date` es la fecha en UTC:
+-- de noche, en Argentina, ya es la del día siguiente.
+--
 -- El egreso va con la categoría "Compra de mercadería" si la organización la
 -- creó en el Financiero; si no, con la primera de egresos.
 --
@@ -171,10 +175,11 @@ begin
 
     insert into public.financial_entries
       (organization_id, account_id, account_plan_id, direction, amount_cents,
-       currency, description, status, paid_at, origin, created_by_user_id)
+       currency, description, entry_date, status, paid_at, origin, created_by_user_id)
     values (
       p_org, v_conta, v_plano, 'out', v_total,
       v_prod.moeda, format('Compra: %s × %s (%s)', p_quantity, v_prod.nome, v_supplier),
+      (now() at time zone (select fuso from public.fn_mes_de_custo(p_org)))::date,
       'paid', now(), 'purchase', auth.uid()
     )
     returning id into v_entry;
@@ -283,10 +288,11 @@ begin
 
     insert into public.financial_entries
       (organization_id, account_id, account_plan_id, direction, amount_cents,
-       currency, description, status, paid_at, origin, reverses_entry_id, created_by_user_id)
+       currency, description, entry_date, status, paid_at, origin, reverses_entry_id, created_by_user_id)
     values (
       p_org, v_orig.account_id, v_orig.account_plan_id, 'in', v_orig.amount_cents,
       v_orig.currency, format('Anulación: %s', v_orig.description),
+      (now() at time zone (select fuso from public.fn_mes_de_custo(p_org)))::date,
       'paid', now(), 'reversal', v_orig.id, auth.uid()
     )
     returning id into v_reversal;
