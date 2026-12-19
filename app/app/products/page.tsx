@@ -130,6 +130,21 @@ export default async function ProdutosPage({
     ventasPorProducto = contarVentasPorProducto(ventas ?? []);
   }
 
+  // HU13: lo mismo para "Compras (N)". Solo se piden para quien puede verlas.
+  let comprasPorProducto: Record<string, number> = {};
+  if (podeComprar && produtos.length > 0) {
+    const { data: compras, error: errorDeCompras } = await supabase
+      .from("catalog_product_purchases")
+      .select("product_id, status")
+      .eq("organization_id", activeOrg.orgId)
+      .in(
+        "product_id",
+        produtos.map((p) => p.id),
+      );
+    if (errorDeCompras) throw new Error(`No pude leer las compras: ${errorDeCompras.message}`);
+    comprasPorProducto = contarVentasPorProducto(compras ?? []);
+  }
+
   // O bucket é privado: a tela recebe URL assinada de 1 h, montada aqui. Só
   // caminho que é DO produto (ver `fotoPertenceAoProduto`) — a assinatura é
   // por service role, e a linha é gravável pelo PostgREST.
@@ -182,6 +197,7 @@ export default async function ProdutosPage({
       podeVender={podeVender}
       podeAnular={podeAnular}
       podeComprar={podeComprar}
+      comprasPorProducto={comprasPorProducto}
       ventasPorProducto={ventasPorProducto}
       capacidadeLigada={capacidadeLigada}
       apresentacaoLigada={await apresentacaoDoCatalogoLigada(createAdminClient(), activeOrg.orgId)}

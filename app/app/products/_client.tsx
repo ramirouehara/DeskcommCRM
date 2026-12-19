@@ -14,6 +14,7 @@ import { formatCents } from "@/lib/money";
 import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 
 import { EdicaoDoProduto } from "./_edicao";
+import { ComprasDelProducto } from "./_compras-del-producto";
 import { RegistrarCompra } from "./_registrar-compra";
 import { RegistrarVenta } from "./_registrar-venta";
 import { VentasDelProducto } from "./_ventas-del-producto";
@@ -237,6 +238,7 @@ export function ProdutosClient({
   podeVender = false,
   podeAnular = false,
   podeComprar = false,
+  comprasPorProducto = {},
   ventasPorProducto = {},
   capacidadeLigada = false,
   apresentacaoLigada = false,
@@ -258,6 +260,8 @@ export function ProdutosClient({
   podeAnular?: boolean;
   /** HU13: registrar compras al proveedor, solo Gerente o Administrador. */
   podeComprar?: boolean;
+  /** HU13: cuántas compras (no anuladas) tiene cada producto de esta página. */
+  comprasPorProducto?: Record<string, number>;
   /** HU12: cuántas ventas (no anuladas) tiene cada producto de esta página. */
   ventasPorProducto?: Record<string, number>;
   /** A chave da empresa (`capacidade_do_produto`). Desligada, o campo não aparece. */
@@ -293,6 +297,7 @@ export function ProdutosClient({
   const [editando, setEditando] = React.useState<string | null>(null);
   const [vendiendo, setVendiendo] = React.useState<string | null>(null);
   const [comprando, setComprando] = React.useState<string | null>(null);
+  const [viendoCompras, setViendoCompras] = React.useState<string | null>(null);
   const [viendoVentas, setViendoVentas] = React.useState<string | null>(null);
 
   // A busca vai à URL — e a URL, ao servidor, que procura no catálogo INTEIRO.
@@ -628,12 +633,12 @@ export function ProdutosClient({
               com `min-w-0` — encolhia até 0 px, levando o nome junto. Abaixo de
               `md` a linha passa a quebrar: nome e preço em cima, ações embaixo,
               ancoradas à direita e com `flex-wrap` próprio se ainda faltar
-              espaço. Tudo em `max-md:` — de `md` para cima a lista é a de sempre.
-              HU12: con "Registrar venta" y "Ventas (N)" la fila tampoco entra entre
-              `md` y `xl` (el menú lateral ocupa lugar), así que el corte pasa a `xl`.
+              espaço.
+              HU13: con los botones de ventas y de compras la fila no entra en ningún
+              ancho (la lista tiene un máximo), así que las acciones bajan siempre.
             */}
             <div
-              className="flex items-center gap-4 p-3 max-xl:flex-wrap max-xl:gap-x-3 max-xl:gap-y-1"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3"
             >
               {capa ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -667,11 +672,11 @@ export function ProdutosClient({
               </span>
               {/*
                 Todas las acciones (ventas y las de editar) van en un solo grupo: sueltas
-                en la fila le quitaban lugar al nombre hasta cortarlo. Debajo de `xl`
-                bajan juntas a una línea propia, ancladas a la derecha.
+                en la fila le quitaban lugar al nombre hasta cortarlo. Van juntas en una
+                línea propia, ancladas a la derecha.
               */}
               <div
-                className="flex items-center gap-4 max-xl:w-full max-xl:flex-wrap max-xl:justify-end max-xl:gap-x-2 max-xl:gap-y-1"
+                className="flex w-full flex-wrap items-center justify-end gap-x-2 gap-y-1"
                 data-testid={`acciones-${p.codigo}`}
               >
                 {podeVender ? (
@@ -696,23 +701,35 @@ export function ProdutosClient({
                   Ventas ({ventasPorProducto[p.id] ?? 0})
                 </Button>
                 {podeComprar ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setComprando((v) => (v === p.id ? null : p.id))}
-                    aria-expanded={comprando === p.id}
-                    data-testid={`comprar-${p.codigo}`}
-                  >
-                    Registrar compra
-                  </Button>
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setComprando((v) => (v === p.id ? null : p.id))}
+                      aria-expanded={comprando === p.id}
+                      data-testid={`comprar-${p.codigo}`}
+                    >
+                      Registrar compra
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="tabular-nums"
+                      onClick={() => setViendoCompras((v) => (v === p.id ? null : p.id))}
+                      aria-expanded={viendoCompras === p.id}
+                      data-testid={`compras-${p.codigo}`}
+                    >
+                      Compras ({comprasPorProducto[p.id] ?? 0})
+                    </Button>
+                  </>
                 ) : null}
                 {podeEditar ? (
                   // Grupo próprio para as ações: sozinhas elas não cabem ao lado do
                   // preço em 375 px, e como itens soltos da linha quebravam em
-                  // qualquer lugar. Aqui elas descem juntas (o grupo de fora, abaixo de `xl`)
+                  // qualquer lugar. Aqui elas descem juntas (o grupo de fora)
                   // e, se nem assim couberem, quebram entre si em vez de vazar.
                   <div
-                    className="flex items-center gap-4 max-xl:flex-wrap max-xl:gap-x-2 max-xl:gap-y-1"
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1"
                   >
                     <Button
                       variant="ghost"
@@ -755,6 +772,10 @@ export function ProdutosClient({
             ) : null}
             {podeComprar && comprando === p.id ? (
               <RegistrarCompra key={p.id} produto={p} aoFechar={() => setComprando(null)} />
+            ) : null}
+            {podeComprar && viendoCompras === p.id ? (
+              // El número en la `key` vuelve a cargar la lista cuando se registra otra compra.
+              <ComprasDelProducto key={`${p.id}-${comprasPorProducto[p.id] ?? 0}`} produto={p} />
             ) : null}
             {viendoVentas === p.id ? (
               <VentasDelProducto key={p.id} produto={p} podeAnular={podeAnular} />

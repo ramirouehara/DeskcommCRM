@@ -13725,6 +13725,20 @@ export const DICIONARIO: Traducoes = {
   "Quanto vendeu, quanto ganhou e quanto gastou no mês.": {
     es: "Cuánto vendiste, cuánto ganaste y cuánto gastaste en el mes.",
   },
+  "Custo antes": { es: "Costo antes" },
+  "Custo depois": { es: "Costo después" },
+  "Ainda não há compras deste produto.": {
+    es: "Todavía no hay compras de este producto.",
+  },
+  "Anular serve para corrigir um erro de lançamento. A compra não é apagada: fica marcada como anulada.": {
+    es: "Anular es para corregir un error de carga. La compra no se borra: queda marcada como anulada.",
+  },
+  "Ex.: foi lançada duas vezes": {
+    es: "Ej.: se cargó dos veces",
+  },
+  "Para corrigir esta compra, anule antes as mais novas, uma por vez, e depois registre-as de novo corretamente. Elas ficam com a data de hoje.": {
+    es: "Para corregir esta compra, anulá antes las más nuevas, de a una, y después volvé a registrarlas bien. Quedan con la fecha de hoy.",
+  },
   "Quanto entrou, de que forma, e quanto cada pessoa tem a receber.": {
     es: "Cuánto entró, de qué forma y cuánto le corresponde a cada persona.",
   },
