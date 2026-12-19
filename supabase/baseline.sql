@@ -94556,10 +94556,12 @@ create index if not exists catalog_product_purchases_produto_idx
 alter table public.catalog_product_purchases enable row level security;
 
 drop policy if exists tenant_isolation_catalog_product_purchases_select on public.catalog_product_purchases;
+-- La lectura exige Gerente (espejo de la 9730): la compra muestra proveedor y costo.
 create policy tenant_isolation_catalog_product_purchases_select on public.catalog_product_purchases
   for select using (
     (select public.fn_is_platform_admin())
-      or organization_id in (select public.fn_user_org_ids())
+      or (organization_id in (select public.fn_user_org_ids())
+          and public.fn_role_at_least(organization_id, 'manager'))
   );
 
 revoke all on public.catalog_product_purchases from public, anon, authenticated;
