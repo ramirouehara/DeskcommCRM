@@ -14,6 +14,7 @@ import { formatCents } from "@/lib/money";
 import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 
 import { EdicaoDoProduto } from "./_edicao";
+import { RegistrarCompra } from "./_registrar-compra";
 import { RegistrarVenta } from "./_registrar-venta";
 import { VentasDelProducto } from "./_ventas-del-producto";
 
@@ -235,6 +236,7 @@ export function ProdutosClient({
   podeEditar,
   podeVender = false,
   podeAnular = false,
+  podeComprar = false,
   ventasPorProducto = {},
   capacidadeLigada = false,
   apresentacaoLigada = false,
@@ -254,6 +256,8 @@ export function ProdutosClient({
   podeVender?: boolean;
   /** HU12: solo Gerente o Administrador. */
   podeAnular?: boolean;
+  /** HU13: registrar compras al proveedor, solo Gerente o Administrador. */
+  podeComprar?: boolean;
   /** HU12: cuántas ventas (no anuladas) tiene cada producto de esta página. */
   ventasPorProducto?: Record<string, number>;
   /** A chave da empresa (`capacidade_do_produto`). Desligada, o campo não aparece. */
@@ -288,6 +292,7 @@ export function ProdutosClient({
   const [fotosAbertas, setFotosAbertas] = React.useState<string | null>(null);
   const [editando, setEditando] = React.useState<string | null>(null);
   const [vendiendo, setVendiendo] = React.useState<string | null>(null);
+  const [comprando, setComprando] = React.useState<string | null>(null);
   const [viendoVentas, setViendoVentas] = React.useState<string | null>(null);
 
   // A busca vai à URL — e a URL, ao servidor, que procura no catálogo INTEIRO.
@@ -690,6 +695,17 @@ export function ProdutosClient({
                 >
                   Ventas ({ventasPorProducto[p.id] ?? 0})
                 </Button>
+                {podeComprar ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setComprando((v) => (v === p.id ? null : p.id))}
+                    aria-expanded={comprando === p.id}
+                    data-testid={`comprar-${p.codigo}`}
+                  >
+                    Registrar compra
+                  </Button>
+                ) : null}
                 {podeEditar ? (
                   // Grupo próprio para as ações: sozinhas elas não cabem ao lado do
                   // preço em 375 px, e como itens soltos da linha quebravam em
@@ -736,6 +752,9 @@ export function ProdutosClient({
                 aoFechar={() => setVendiendo(null)}
                 aoVerVentas={() => setViendoVentas(p.id)}
               />
+            ) : null}
+            {podeComprar && comprando === p.id ? (
+              <RegistrarCompra key={p.id} produto={p} aoFechar={() => setComprando(null)} />
             ) : null}
             {viendoVentas === p.id ? (
               <VentasDelProducto key={p.id} produto={p} podeAnular={podeAnular} />
