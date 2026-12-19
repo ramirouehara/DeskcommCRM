@@ -1916,6 +1916,10 @@ export const AUDIT_ACTIONS = [
   // stock y anota el ingreso; anular lo devuelve y anota el egreso, con el motivo.
   "venta_de_producto.registrada",
   "venta_de_producto.anulada",
+  // Compras de productos al proveedor (HU13 de Noventa Camisetas): registrar sube el
+  // stock, cambia el costo y anota el egreso; anular lo deshace, con el motivo.
+  "compra_de_producto.registrada",
+  "compra_de_producto.anulada",
 ] as const;
 
 /** Um código de auditoria. Derivado de `AUDIT_ACTIONS` — não redigite a lista. */
