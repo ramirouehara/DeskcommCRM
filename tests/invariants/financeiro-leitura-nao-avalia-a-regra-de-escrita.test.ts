@@ -59,8 +59,8 @@ function noBanco(script: string): string {
 
 /**
  * [tabela, papel do WITH CHECK da escrita, nomes das três policies por comando]
- * — a fatia da 9615. `manager` nas quatro de configuração do caixa; `agent` em
- * `financial_entries`, que é o lançamento e não a régua de quem configura.
+ * — a fatia da 9615. `manager` nas quatro de configuração do caixa e, desde a
+ * 9731, também em `financial_entries` (antes era `agent`).
  */
 const FATIA: ReadonlyArray<readonly [string, string, { update: string; insert: string; delete: string }]> = [
   ["financial_accounts", "manager", {
@@ -78,7 +78,7 @@ const FATIA: ReadonlyArray<readonly [string, string, { update: string; insert: s
     insert: "tenant_isolation_account_plans_insert",
     delete: "tenant_isolation_account_plans_delete",
   }],
-  ["financial_entries", "agent", {
+  ["financial_entries", "manager", {
     update: "tenant_isolation_financial_entries_write",
     insert: "tenant_isolation_financial_entries_insert",
     delete: "tenant_isolation_financial_entries_delete",
@@ -93,6 +93,13 @@ const FATIA: ReadonlyArray<readonly [string, string, { update: string; insert: s
 /** O `USING` da LEITURA antes da 9615 — a policy de leitura não foi tocada. */
 const LEITURA_ANTIGA =
   "organization_id in (select public.fn_user_org_ids()) or public.fn_is_platform_admin()";
+
+/**
+ * La caja la lee solo un Gerente desde la 9731 (noventacamisetas#42). Las otras
+ * cuatro tablas siguen con la lectura de antes.
+ */
+const LECTURA_DE_LA_CAJA =
+  "(organization_id in (select public.fn_user_org_ids()) and public.fn_role_at_least(organization_id, 'manager')) or public.fn_is_platform_admin()";
 
 /** O `USING` da escrita antes da 9615 — valia para UPDATE e DELETE do `for all`. */
 const ESCRITA_USING_ANTIGA =
@@ -204,6 +211,10 @@ function divergenciasDeAlcance(): string[] {
   for (const [tabela, papel] of FATIA) {
     const vivas = policiesVivas(tabela);
     const checkAntigo = escritaCheckAntiga(papel);
+    const leituraEsperada =
+      tabela === "financial_entries"
+        ? LECTURA_DE_LA_CAJA
+        : `(${LEITURA_ANTIGA}) or (${ESCRITA_USING_ANTIGA})`;
     if (vivas.ALL) ruins.push(`${tabela}: ainda tem policy para ALL`);
     if (!vivas.SELECT) ruins.push(`${tabela}: sem policy de SELECT`);
     for (const cmd of ["INSERT", "UPDATE", "DELETE"]) {
@@ -226,7 +237,7 @@ function divergenciasDeAlcance(): string[] {
       do $$ begin perform set_config('request.jwt.claims', '{"sub":"${usuario}"}', false); end $$;
       select '${usuario}|' || organization_id::text || '|' || ponto
         || '|' || (${leitura})::int
-        || '|' || ((${LEITURA_ANTIGA}) or (${ESCRITA_USING_ANTIGA}))::int
+        || '|' || (${leituraEsperada})::int
         || '|' || (${ins})::int || '|' || (${checkAntigo})::int
         || '|' || (${upd})::int || '|' || ((${ESCRITA_USING_ANTIGA}) and (${checkAntigo}))::int
         || '|' || (${del})::int || '|' || ((${ESCRITA_USING_ANTIGA}) and (${checkAntigo}))::int

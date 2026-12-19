@@ -34501,8 +34501,14 @@ begin
     execute format($f$
       create policy tenant_isolation_%I_read on public.%I
         for select
-        using (organization_id in (select public.fn_user_org_ids()) or public.fn_is_platform_admin())
+        using (
+          (select public.fn_is_platform_admin())
+            or organization_id in (
+              select o.id from public.fn_user_org_ids() as o(id)
+               where public.fn_role_at_least(o.id, 'manager'))
+        )
     $f$, t, t);
+    -- La lectura exige Gerente (espejo de la 9731): la caja muestra gastos y resultado.
     -- `tenant_isolation_%I_write` NÃO nasce aqui: desde a 9615 ela é por comando
     -- (UPDATE), com `_insert` e `_delete` ao lado, no apêndice junto da 9614.
     execute format('revoke all on public.%I from anon', t);
@@ -99564,7 +99570,7 @@ create policy tenant_isolation_account_plans_insert on public.account_plans
   );
 
 -- (financial_entries: o lançamento do caixa; leitura: organização ou admin de plataforma; escrita: o mesmo com scope='full',
--- INSERT/UPDATE exigem papel 'agent' no WITH CHECK)
+-- INSERT/UPDATE exigem papel 'manager' no WITH CHECK desde a 9731)
 drop policy if exists tenant_isolation_financial_entries_write on public.financial_entries;
 create policy tenant_isolation_financial_entries_write on public.financial_entries
   for update using (
@@ -99573,7 +99579,7 @@ create policy tenant_isolation_financial_entries_write on public.financial_entri
   ) with check (
     public.fn_is_platform_admin_full()
       or (organization_id in (select public.fn_user_org_ids())
-          and public.fn_role_at_least(organization_id, 'agent'))
+          and public.fn_role_at_least(organization_id, 'manager'))
   );
 
 drop policy if exists tenant_isolation_financial_entries_insert on public.financial_entries;
@@ -99581,7 +99587,7 @@ create policy tenant_isolation_financial_entries_insert on public.financial_entr
   for insert with check (
     public.fn_is_platform_admin_full()
       or (organization_id in (select public.fn_user_org_ids())
-          and public.fn_role_at_least(organization_id, 'agent'))
+          and public.fn_role_at_least(organization_id, 'manager'))
   );
 
 -- (recurring_entries: o molde da recorrência; leitura: organização ou admin de plataforma; escrita: o mesmo com scope='full',
@@ -99639,7 +99645,7 @@ create policy tenant_isolation_financial_entries_delete on public.financial_entr
   for delete using (
     (select public.fn_is_platform_admin_full())
       or (organization_id in (select public.fn_user_org_ids())
-          and public.fn_role_at_least(organization_id, 'agent'))
+          and public.fn_role_at_least(organization_id, 'manager'))
   );
 drop policy if exists tenant_isolation_recurring_entries_delete on public.recurring_entries;
 create policy tenant_isolation_recurring_entries_delete on public.recurring_entries
