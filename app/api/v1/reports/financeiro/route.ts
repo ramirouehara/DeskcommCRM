@@ -10,7 +10,7 @@
  * Se um dia alguém quiser "só mais um total", ele entra na função — não num
  * `reduce` deste arquivo.
  *
- * Sessão OU token `dsk_…` (`mcp:read`, viewer+; Spec 33, R3): a organização vem
+ * Sessão OU token `dsk_…` (`mcp:read`, manager+; Spec 33, R3 y noventacamisetas#42): a organização vem
  * da sessão ou da linha do token.
  *
  * A função é INVOKER, então a RLS continua decidindo o que cada pessoa vê; esta
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const authz = await resolveAuthDual(req, {
     requestId,
     resource: "reports",
-    role: "viewer",
+    role: "manager",
     scope: "mcp:read",
   });
   if (!authz.ok) return authz.response;

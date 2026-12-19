@@ -289,7 +289,8 @@ const CASOS: readonly Caso[] = [
         { id: LANC_B, organization_id: ORG_B, account_id: CONTA_B, direction: "in", amount_cents: 200, currency: "BRL", description: "Lançamento da B", entry_date: "2026-11-01", status: "pending", origin: "manual", created_at: "2026-11-01T10:00:00.000Z" },
       ],
     },
-    papel: "viewer",
+    // Gerente, en sesión y con token: noventacamisetas#42.
+    papel: "manager",
     escopo: "mcp:read",
     recurso: "financeiro",
     recursoDoTeto: "financeiro_lancamentos_listar",

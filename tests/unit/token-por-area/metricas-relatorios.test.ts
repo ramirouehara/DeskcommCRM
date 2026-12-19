@@ -361,7 +361,8 @@ const CASOS: Caso[] = [
     executar: async (req) => (await import("@/app/api/v1/reports/financeiro/route")).GET(req),
     linhas: {},
     rpc: { fn_relatorio_financeiro: RPC_FINANCEIRO },
-    papel: "viewer",
+    // Gerente, en sesión y con token: noventacamisetas#42.
+    papel: "manager",
     escopo: "mcp:read",
     recurso: "reports",
     soDeA: ["Pix-de-A"],
@@ -699,8 +700,7 @@ for (const c of CASOS) {
       });
     }
     // Papel `viewer` não tem degrau abaixo: não existe token de papel menor que
-    // ele, então o caso "abaixo do papel" não existe para `reports/financeiro` e
-    // `reports/tags`.
+    // ele, então o caso "abaixo do papel" não existe para uma porta de `viewer`.
 
     it(`${rotulo}: acima do teto do token → 429`, async () => {
       const f = falsoDe(ORG_A, c.linhas, c, [ORG_A, ORG_B]);
