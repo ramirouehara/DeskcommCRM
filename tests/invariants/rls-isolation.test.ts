@@ -892,7 +892,7 @@ export const TABLES = [
   // praticado e a carteira de clientes — é o dado comercial mais sensível que
   // este produto grava, e o único dos dois lados (dinheiro E pessoa).
   //
-  // A LEITURA das dez é org-scoped sem gate de papel, então o `agent` semeado
+  // A LEITURA das nove abaixo é org-scoped sem gate de papel, então o `agent` semeado
   // aqui é controle positivo legítimo. A ESCRITA tem um segundo eixo que NÃO é
   // medido nesta lista: `manager` no catálogo (0350/0357) e `agent` na comanda
   // (0351). Quem for medir a escrita precisa de um usuário `viewer`, que este
@@ -904,7 +904,9 @@ export const TABLES = [
   "sale_items",
   "commission_rules",
   "commissions",
-  "financial_entries",
+  // `financial_entries` NO entra desde la 9731: su lectura exige `manager` y el
+  // usuario sembrado acá es `agent`. La mide `caja-solo-gerente.test.ts`, con el
+  // Gerente como control positivo y un Gerente de otra organización.
   "loyalty_ledger",
   "recurring_entries",
   // migration 0372 — a conexão com um PostgreSQL de OUTRO sistema (recorte do

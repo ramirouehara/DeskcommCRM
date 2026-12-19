@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
  * APAGAR NO FINANCEIRO EXIGE O MESMO PAPEL QUE ESCREVER.
  *
  * Nas 5 tabelas do financeiro, criar e alterar exigem papel (`manager` nas de
- * cadastro e no molde recorrente; `agent` no lançamento do caixa). O DELETE só
+ * cadastro e no molde recorrente; também no lançamento do caixa, desde a 9731). O DELETE só
  * avalia o `USING` — nunca o `WITH CHECK` —, então a regra de papel precisa
  * estar no `USING` da policy de DELETE para valer também ao apagar.
  *
@@ -66,7 +66,8 @@ const PAPEL_DA_ESCRITA: Record<string, "agent" | "manager"> = {
   financial_accounts: "manager",
   payment_methods: "manager",
   account_plans: "manager",
-  financial_entries: "agent",
+  // Gerente desde la 9731 (noventacamisetas#42): antes alcanzaba con `agent`.
+  financial_entries: "manager",
   recurring_entries: "manager",
 };
 
