@@ -64,6 +64,9 @@ export default async function ProdutosPage({
   // HU12: anula solo un Gerente o un Administrador. La ruta lo vuelve a exigir.
   const podeAnular = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
 
+  // HU13: compra solo un Gerente o un Administrador. La ruta lo vuelve a exigir.
+  const podeComprar = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
+
   // Busca e página moram na URL: o servidor traz só a página pedida, de TODO o
   // catálogo. Antes eram os 500 primeiros, filtrados no navegador — o resto não
   // aparecia nem pela busca (ver `lib/catalogo/busca-da-tela.ts`).
@@ -178,6 +181,7 @@ export default async function ProdutosPage({
       podeEditar={podeEditar}
       podeVender={podeVender}
       podeAnular={podeAnular}
+      podeComprar={podeComprar}
       ventasPorProducto={ventasPorProducto}
       capacidadeLigada={capacidadeLigada}
       apresentacaoLigada={await apresentacaoDoCatalogoLigada(createAdminClient(), activeOrg.orgId)}
