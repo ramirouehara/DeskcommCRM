@@ -18,8 +18,9 @@ export const dynamic = "force-dynamic";
  * cada pessoa tem a receber" — a pergunta que se faz no fim do mês, e a razão de
  * ela ficar em Análise.
  *
- * `viewer` porque conferir o faturamento não é privilégio de quem lança. O que a
- * RLS impede é ele ver o de outra organização.
+ * Solo Gerente y Administrador (noventacamisetas#42): acá se ve cuánta plata
+ * entró y salió, y lo que se le paga a cada proveedor. El menú la esconde para
+ * los demás, y esta página vuelve a exigir el rol.
  *
  * Os LANÇAMENTOS moram aqui e não numa tela própria, pelo mesmo motivo que o
  * catálogo financeiro tem três listas numa página: registrar o aluguel e ver o
@@ -36,6 +37,10 @@ export default async function Page() {
   const user = await requireAuth();
   const org = await resolveActiveOrg(user);
   if (!org) redirect("/app");
+
+  const puedeVer =
+    (user.is_platform_admin && !user.support) || ROLE_RANK[org.role] >= ROLE_RANK.manager;
+  if (!puedeVer) redirect("/app");
 
   const t = (texto: string) => traduzir(texto, user.idioma);
   const moedaDaOrg = await moedaDaOrganizacao(await createClient(), org.orgId);

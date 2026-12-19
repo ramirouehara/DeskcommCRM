@@ -950,13 +950,17 @@ export const NAV_CATALOG = [
     // Fora do sidebar de propósito: é consulta periódica, não uso diário, e o
     // hub de Análise é onde ela se encontra sem disputar pixel com o que se abre
     // toda hora.
+    //
+    // Solo Gerente y Administrador (noventacamisetas#42): muestra la plata del
+    // negocio y lo que se le paga a cada proveedor. La página y las rutas
+    // vuelven a exigir el rol.
     href: "/app/faturamento",
     label: "Faturamento",
     description: "Quanto entrou, de que forma, e quanto cada pessoa tem a receber.",
     icon: "ChartBar",
     group: "analise",
     section: "Dinheiro",
-    minRole: "viewer",
+    minRole: "manager",
   },
   {
     // HU14 de Noventa Camisetas: el resultado del mes (ventas, costo de lo

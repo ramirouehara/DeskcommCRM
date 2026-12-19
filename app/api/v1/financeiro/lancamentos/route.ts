@@ -10,9 +10,9 @@
  * não vem do corpo: deixar quem chama escolher `'sale'` permitiria criar uma
  * entrada que o relatório conta como venda sem existir comanda nenhuma por trás.
  *
- * ⚠️ CLIENT DE SESSÃO na escrita. A RLS já diz que escrever exige `agent`, e a
- * rota cobra o mesmo degrau de propósito — pedir `manager` aqui criaria uma
- * segunda régua.
+ * ⚠️ CLIENT DE SESSÃO na escrita, e `manager` para ler e escrever
+ * (noventacamisetas#42): el extracto muestra la plata del negocio y lo que se le
+ * paga a cada proveedor. Es más estricto que la RLS, que todavía acepta `agent`.
  *
  * ⚠️ COM TOKEN só a LEITURA (`mcp:read`, Spec 33 R2, doc 376): o GET usa a
  * service role e filtra `organization_id` da linha do token. O POST segue só de
@@ -54,7 +54,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const authz = await resolveAuthDual(req, {
     requestId,
     resource: "financeiro",
-    role: "viewer",
+    role: "manager",
     scope: "mcp:read",
   });
   if (!authz.ok) return authz.response;
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const supportDenied = await requireSupportWrite();
   if (supportDenied) return supportDenied;
 
-  const authz = await requireRole("agent", { requestId, resource: "financeiro" });
+  const authz = await requireRole("manager", { requestId, resource: "financeiro" });
   if (!authz.ok) return authz.response;
 
   const lido = criarSchema.safeParse(await req.json().catch(() => ({})));

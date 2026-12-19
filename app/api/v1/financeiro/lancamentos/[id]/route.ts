@@ -14,6 +14,8 @@
  * mesmo quando pendente: quem o criou foi a finalização, e apagá-lo deixaria a
  * comanda finalizada sem a entrada correspondente — os dois números divergindo
  * em silêncio, que é exatamente o que o módulo inteiro existe para impedir.
+ *
+ * Exige Gerente, como ver el extracto (noventacamisetas#42).
  */
 import { randomUUID } from "node:crypto";
 
@@ -40,7 +42,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx): Promise<Response> {
   const supportDenied = await requireSupportWrite();
   if (supportDenied) return supportDenied;
 
-  const authz = await requireRole("agent", { requestId, resource: "financeiro" });
+  const authz = await requireRole("manager", { requestId, resource: "financeiro" });
   if (!authz.ok) return authz.response;
 
   const lido = alterarSchema.safeParse(await req.json().catch(() => ({})));
@@ -94,7 +96,7 @@ export async function DELETE(_req: NextRequest, ctx: Ctx): Promise<Response> {
   const supportDenied = await requireSupportWrite();
   if (supportDenied) return supportDenied;
 
-  const authz = await requireRole("agent", { requestId, resource: "financeiro" });
+  const authz = await requireRole("manager", { requestId, resource: "financeiro" });
   if (!authz.ok) return authz.response;
 
   const { id } = await ctx.params;
