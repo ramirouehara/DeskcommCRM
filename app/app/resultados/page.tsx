@@ -1,30 +1,32 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { moedaDaOrganizacao } from "@/lib/catalogo/moeda-da-org";
 import { formatCents } from "@/lib/money";
 import { leerDatosDelMes, mesDeLaUrl } from "@/lib/resultados-del-mes/datos-del-mes";
+import { anioDeLaUrl } from "@/lib/resultados-del-mes/resultado-del-anio";
 import {
   gananciaPorProducto,
   resultadoDelMes,
+  stockSinCosto,
   valorDelStock,
 } from "@/lib/resultados-del-mes/resultado";
 import { createClient } from "@/lib/supabase/server";
 
-export const dynamic = "force-dynamic";
+import { PanelDelAnio } from "./_anio";
+import { AvisoSinCosto, CLASE_DEL_CAMPO, Encabezado, MontoGrande, SORA } from "./_partes";
 
-/** Letra fina para todos los números de la pantalla (Sora, una de las fuentes de Apariencia). */
-const SORA = { fontFamily: "var(--fonte-sora), ui-sans-serif, system-ui, sans-serif" };
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Resultados" };
 
 /**
  * Resultados del mes (HU14 de Noventa Camisetas): ventas, costo de lo vendido,
  * ganancia bruta, otros gastos y resultado (R17); ganancia por producto (R18);
- * y el stock de hoy al costo. Solo Gerente y Administrador: el menú la esconde
+ * y el stock de hoy al costo. Con `?anio=AAAA` muestra el panel del año. Solo Gerente y Administrador: el menú la esconde
  * para los demás, y esta página vuelve a exigir el rol.
  */
 export default async function ResultadosPage({
@@ -40,8 +42,13 @@ export default async function ResultadosPage({
     (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
   if (!puedeVer) redirect("/app");
 
-  const mes = mesDeLaUrl((await searchParams).mes);
+  const { mes: mesPedido, anio } = await searchParams;
   const supabase = await createClient();
+  if (anio !== undefined) {
+    return <PanelDelAnio supabase={supabase} orgId={activeOrg.orgId} anio={anioDeLaUrl(anio)} />;
+  }
+
+  const mes = mesDeLaUrl(mesPedido);
   const [datos, moneda] = await Promise.all([
     leerDatosDelMes(supabase, activeOrg.orgId, mes),
     moedaDaOrganizacao(supabase, activeOrg.orgId),
@@ -50,6 +57,7 @@ export default async function ResultadosPage({
   const resultado = resultadoDelMes(datos.ventas, datos.gastosCents);
   const porProducto = gananciaPorProducto(datos.ventas);
   const stock = valorDelStock(datos.productos);
+  const sinCosto = stockSinCosto(datos.productos);
 
   const nombres = new Map(datos.productos.map((p) => [p.productoId, p.nombre]));
   const nombre = (id: string) => nombres.get(id) ?? "Producto";
@@ -68,32 +76,24 @@ export default async function ResultadosPage({
 
   return (
     <div className="flex min-h-0 max-w-4xl flex-1 flex-col gap-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold">Resultados</h1>
-          <p className="text-sm text-text-muted">
-            Cuánto vendiste, cuánto ganaste y cuánto gastaste en el mes.
-          </p>
-        </div>
-        <form method="get" className="flex items-end gap-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="mes" className="text-xs text-text-muted">
-              Mes
-            </label>
-            <input
-              id="mes"
-              name="mes"
-              type="month"
-              defaultValue={mes}
-              required
-              className="min-h-11 rounded-md border border-border bg-surface-elevated px-3 text-sm text-text"
-            />
-          </div>
-          <Button type="submit" className="min-h-11">
-            Ver
-          </Button>
-        </form>
-      </header>
+      <Encabezado
+        vista="mes"
+        mes={mes}
+        descripcion="Cuánto vendiste, cuánto ganaste y cuánto gastaste en el mes."
+      >
+        <label htmlFor="mes" className="text-xs text-text-muted">
+          Mes
+        </label>
+        <input
+          key={mes}
+          id="mes"
+          name="mes"
+          type="month"
+          defaultValue={mes}
+          required
+          className={CLASE_DEL_CAMPO}
+        />
+      </Encabezado>
 
       <section aria-labelledby="resumen" className="grid gap-4 md:grid-cols-2">
         <div
@@ -132,14 +132,11 @@ export default async function ResultadosPage({
         </dl>
       </section>
 
-      {resultado.ventasSinCosto > 0 ? (
-        <p className="-mt-3 text-xs text-text-muted">
-          {resultado.ventasSinCosto === 1
-            ? "1 venta de este mes no tiene costo cargado"
-            : `${resultado.ventasSinCosto} ventas de este mes no tienen costo cargado`}{" "}
-          ({resultado.productosSinCosto.map(nombre).join(", ")}): se cuenta con costo $ 0.
-        </p>
-      ) : null}
+      <AvisoSinCosto
+        ventas={resultado.ventasSinCosto}
+        productos={resultado.productosSinCosto.map(nombre)}
+        periodo="este mes"
+      />
 
       <section aria-labelledby="por-producto" className="flex flex-col gap-3">
         <div>
@@ -218,6 +215,17 @@ export default async function ResultadosPage({
             </span>
           </div>
         </div>
+        {sinCosto.unidades > 0 ? (
+          <p className="text-sm text-warning">
+            Falta cargar el costo de{" "}
+            {sinCosto.unidades === 1 ? "1 unidad" : `${sinCosto.unidades} unidades`} (
+            {sinCosto.productos.map((p) => p.nombre).join(", ")}): por ahora cuentan como $ 0.{" "}
+            <Link href="/app/products" className="underline underline-offset-2">
+              Cargalo en Productos
+            </Link>
+            .
+          </p>
+        ) : null}
       </section>
     </div>
   );
@@ -241,30 +249,5 @@ function Linea({
         {monto}
       </dd>
     </div>
-  );
-}
-
-/**
- * El monto del resultado en letra fina y grande: el signo y la moneda chicos,
- * los centavos apagados, para que se lea primero la parte entera.
- */
-function MontoGrande({ texto, color }: { texto: string; color: string }) {
-  const partes = /^(.*?)([\d.]+)(,\d+)?$/.exec(texto);
-  if (!partes) return <p className={`text-5xl font-extralight tabular-nums ${color}`}>{texto}</p>;
-  const [, antes, entero, centavos] = partes;
-  return (
-    <p
-      className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-none tabular-nums ${color}`}
-    >
-      <span className="text-2xl font-light whitespace-nowrap opacity-70">{antes.trim()}</span>
-      <span className="whitespace-nowrap">
-        <span className="text-4xl font-extralight tracking-tight lg:text-5xl 2xl:text-6xl">
-          {entero}
-        </span>
-        {centavos ? (
-          <span className="ml-1 text-2xl font-extralight opacity-60">{centavos}</span>
-        ) : null}
-      </span>
-    </p>
   );
 }
