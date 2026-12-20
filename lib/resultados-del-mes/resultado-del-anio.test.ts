@@ -1,5 +1,5 @@
 /**
- * R19 — resultado del año (issue #45 de Noventa Camisetas): una fila por mes,
+ * R21 — resultado del año (issue #45 de Noventa Camisetas): una fila por mes,
  * calculada con la misma regla del mes (R17), y el total como suma de las filas.
  */
 import { describe, expect, it } from "vitest";

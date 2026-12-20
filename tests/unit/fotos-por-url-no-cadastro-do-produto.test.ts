@@ -107,7 +107,7 @@ function corpo(json: unknown): NextRequest {
   });
 }
 
-const produtoNovo = { codigo: "CARRO-2", nome: "VW Gol 2020", preco_cents: 5190000 };
+const produtoNovo = { codigo: "CARRO-2", nome: "VW Gol 2020", preco_cents: 5190000, custo_cents: 4500000 };
 
 describe("#3587 — o download da planilha é o mesmo da API", () => {
   beforeEach(() => {

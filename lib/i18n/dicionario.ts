@@ -15706,6 +15706,9 @@ export const DICIONARIO: Traducoes = {
   "As fotos mudaram. Recarregue a página.": { es: "Las fotos cambiaron. Recarga la página." },
   "Preço inválido. Escreva assim: 5.499,00": { es: "Precio inválido. Escríbelo así: 5.499,00" },
   "Custo inválido.": { es: "Costo inválido." },
+  "Informe o custo. Se não custou nada, escreva 0.": {
+    es: "Cargá el costo. Si no te costó nada, poné 0.",
+  },
   "novos": { es: "nuevos" },
   "atualizados": { es: "actualizados" },
   "linhas na planilha": { es: "filas en la hoja" },
@@ -15865,6 +15868,9 @@ export const DICIONARIO: Traducoes = {
   },
   "A planilha precisa de uma coluna de preço. Encontrei: ": {
     es: "La hoja necesita una columna de precio. Encontré: ",
+  },
+  "A planilha precisa de uma coluna de custo. Encontrei: ": {
+    es: "La hoja necesita una columna de costo. Encontré: ",
   },
   "sem nome do produto": { es: "sin nombre de producto" },
   "preço não reconhecido (": { es: "precio no reconocido (" },

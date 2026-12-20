@@ -145,6 +145,9 @@ const fotos = z
     });
   });
 
+/** R23 — o custo não pode ficar vazio; zero é válido (o que não custou nada). */
+export const CUSTO_OBRIGATORIO = "Informe o custo. Se não custou nada, escreva 0.";
+
 export const produtoCreateSchema = z.object({
   codigo,
   nome,
@@ -166,7 +169,7 @@ export const produtoCreateSchema = z.object({
   // ignorado — corpo não decide unidade, como não decide escopo. Some também
   // do `produtoPatchSchema` (que é este `.partial()`), e isso é o certo: a
   // linha guarda a moeda com que nasceu.
-  custo_cents: z.number().int().min(0).nullable().optional(),
+  custo_cents: z.number(CUSTO_OBRIGATORIO).int().min(0),
   controla_estoque: z.boolean().default(true),
   quantidade: z.number().int().min(0).default(0),
   ativo: z.boolean().default(true),

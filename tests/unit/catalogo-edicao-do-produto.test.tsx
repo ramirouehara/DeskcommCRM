@@ -48,7 +48,7 @@ function produto(over: Partial<Produto> = {}): Produto {
     categoria: null,
     preco_cents: 24990,
     moeda: "BRL",
-    custo_cents: null,
+    custo_cents: 10000,
     controla_estoque: false,
     quantidade: 0,
     ativo: true,
