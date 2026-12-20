@@ -763,22 +763,23 @@ export function ProdutosClient({
             </div>
             {podeVender && vendiendo === p.id ? (
               // `key` por lo mismo que el panel de Editar: al cambiar de producto, el formulario arranca de cero.
+              // El prefijo separa los paneles entre sí: pueden estar abiertos a la vez.
               <RegistrarVenta
-                key={p.id}
+                key={`vender-${p.id}`}
                 produto={p}
                 aoFechar={() => setVendiendo(null)}
                 aoVerVentas={() => setViendoVentas(p.id)}
               />
             ) : null}
             {podeComprar && comprando === p.id ? (
-              <RegistrarCompra key={p.id} produto={p} aoFechar={() => setComprando(null)} />
+              <RegistrarCompra key={`comprar-${p.id}`} produto={p} aoFechar={() => setComprando(null)} />
             ) : null}
             {podeComprar && viendoCompras === p.id ? (
               // El número en la `key` vuelve a cargar la lista cuando se registra otra compra.
-              <ComprasDelProducto key={`${p.id}-${comprasPorProducto[p.id] ?? 0}`} produto={p} />
+              <ComprasDelProducto key={`compras-${p.id}-${comprasPorProducto[p.id] ?? 0}`} produto={p} />
             ) : null}
             {viendoVentas === p.id ? (
-              <VentasDelProducto key={p.id} produto={p} podeAnular={podeAnular} />
+              <VentasDelProducto key={`ventas-${p.id}`} produto={p} podeAnular={podeAnular} />
             ) : null}
             {podeEditar && fotosAbertas === p.id ? (
               <FotosDoProduto produto={p} urls={urlsDasFotos} />
@@ -788,7 +789,7 @@ export function ProdutosClient({
               // produto: sem ela o React reaproveita o estado e o formulário
               // abriria preenchido com o produto anterior.
               <EdicaoDoProduto
-                key={p.id}
+                key={`editar-${p.id}`}
                 produto={p}
                 capacidadeLigada={capacidadeLigada}
                 urlsDasFotos={urlsDasFotos}
