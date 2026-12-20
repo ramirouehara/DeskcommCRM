@@ -101,6 +101,16 @@ export function valorDelStock(productos: ProductoEnStock[]): {
   };
 }
 
+/** Las unidades en stock que valen $ 0 porque a su producto le falta cargar el costo. */
+export function stockSinCosto<P extends ProductoEnStock>(
+  productos: P[],
+): { unidades: number; productos: P[] } {
+  const sinCosto = productos.filter(
+    (p) => p.controlaStock && p.unidades > 0 && p.costoUnitarioCents === null,
+  );
+  return { unidades: sumar(sinCosto.map((p) => p.unidades)), productos: sinCosto };
+}
+
 function sumar(montos: number[]): number {
   return montos.reduce((total, monto) => total + monto, 0);
 }

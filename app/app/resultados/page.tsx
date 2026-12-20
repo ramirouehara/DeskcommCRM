@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -10,6 +11,7 @@ import { anioDeLaUrl } from "@/lib/resultados-del-mes/resultado-del-anio";
 import {
   gananciaPorProducto,
   resultadoDelMes,
+  stockSinCosto,
   valorDelStock,
 } from "@/lib/resultados-del-mes/resultado";
 import { createClient } from "@/lib/supabase/server";
@@ -55,6 +57,7 @@ export default async function ResultadosPage({
   const resultado = resultadoDelMes(datos.ventas, datos.gastosCents);
   const porProducto = gananciaPorProducto(datos.ventas);
   const stock = valorDelStock(datos.productos);
+  const sinCosto = stockSinCosto(datos.productos);
 
   const nombres = new Map(datos.productos.map((p) => [p.productoId, p.nombre]));
   const nombre = (id: string) => nombres.get(id) ?? "Producto";
@@ -212,6 +215,17 @@ export default async function ResultadosPage({
             </span>
           </div>
         </div>
+        {sinCosto.unidades > 0 ? (
+          <p className="text-sm text-warning">
+            Falta cargar el costo de{" "}
+            {sinCosto.unidades === 1 ? "1 unidad" : `${sinCosto.unidades} unidades`} (
+            {sinCosto.productos.map((p) => p.nombre).join(", ")}): por ahora cuentan como $ 0.{" "}
+            <Link href="/app/products" className="underline underline-offset-2">
+              Cargalo en Productos
+            </Link>
+            .
+          </p>
+        ) : null}
       </section>
     </div>
   );

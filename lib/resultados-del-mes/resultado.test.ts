@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { gananciaPorProducto, resultadoDelMes, valorDelStock } from "./resultado";
+import { gananciaPorProducto, resultadoDelMes, stockSinCosto, valorDelStock } from "./resultado";
 
 describe("resultadoDelMes", () => {
   it("2 de Boca a $ 50.000 con costo $ 30.000 y $ 10.000 de envíos dan $ 30.000", () => {
@@ -198,5 +198,34 @@ describe("valorDelStock", () => {
     ];
 
     expect(valorDelStock(productos)).toEqual({ unidades: 1, valorCents: 3_000_000 });
+  });
+});
+
+describe("stockSinCosto", () => {
+  const producto = (nombre: string, unidades: number, costoUnitarioCents: number | null) => ({
+    nombre,
+    controlaStock: true,
+    unidades,
+    costoUnitarioCents,
+  });
+
+  it("dice cuántas unidades no tienen costo cargado y de qué productos son", () => {
+    const racing = producto("Racing", 4, null);
+    const tevez = producto("Tevez 2008", 1, null);
+
+    expect(stockSinCosto([producto("Boca", 2, 3_000_000), racing, tevez])).toEqual({
+      unidades: 5,
+      productos: [racing, tevez],
+    });
+  });
+
+  it("no avisa por productos sin unidades, que no controlan stock o con costo $ 0 cargado", () => {
+    const productos = [
+      producto("Agotada", 0, null),
+      { ...producto("Servicio", 3, null), controlaStock: false },
+      producto("Regalo", 2, 0),
+    ];
+
+    expect(stockSinCosto(productos)).toEqual({ unidades: 0, productos: [] });
   });
 });
