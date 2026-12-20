@@ -18,7 +18,7 @@ export type ResultadoDelAnio = {
   productosSinCosto: string[];
 };
 
-/** R19 — una fila por mes y el total, que es la suma de esas filas. */
+/** R21 — una fila por mes y el total, que es la suma de esas filas. */
 export function resultadoDelAnio(datos: DatosDeUnMes[]): ResultadoDelAnio {
   const porMes = datos.map((d) => ({ mes: d.mes, ...resultadoDelMes(d.ventas, d.gastosCents) }));
   const sumar = (campo: "ventasCents" | "resultadoCents" | "ventasSinCosto") =>

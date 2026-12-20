@@ -153,6 +153,16 @@ describe("POST /api/v1/ventas-de-productos", () => {
     expect(pedido.rpc).toBeNull();
   });
 
+  it("no deja vender un producto sin costo cargado, sin llamar al banco", async () => {
+    const pedido = fakeSupabase({ ...bocaConStock, custo_cents: null });
+
+    const res = await POST(pedir(dosDeBoca));
+
+    expect(res.status).toBe(422);
+    expect(await mensaje(res)).toBe("Antes de registrar la venta, cargá el costo de este producto.");
+    expect(pedido.rpc).toBeNull();
+  });
+
   it("un regalo ($ 0) se registra sin forma de pago", async () => {
     const pedido = fakeSupabase(bocaConStock, { data: { sale_id: "s1" } });
 

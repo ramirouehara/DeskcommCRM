@@ -14,7 +14,7 @@ import { produtoCreateSchema, produtoPatchSchema, type Produto } from "@/lib/sch
  * ignora a coluna e o agente não enxerga o valor guardado.
  */
 
-const BASE = { codigo: "PRD-00001", nome: "iPhone 17 Pro Max", preco_cents: 999900 };
+const BASE = { codigo: "PRD-00001", nome: "iPhone 17 Pro Max", preco_cents: 999900, custo_cents: 700000 };
 
 const PRODUTO: Produto = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -26,7 +26,7 @@ const PRODUTO: Produto = {
   capacidade: "256GB",
   preco_cents: 999900,
   moeda: "BRL",
-  custo_cents: null,
+  custo_cents: 700000,
   controla_estoque: false,
   quantidade: 0,
   ativo: true,

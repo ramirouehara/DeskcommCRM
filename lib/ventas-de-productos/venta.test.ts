@@ -82,14 +82,26 @@ describe("calcularVenta", () => {
     ).toEqual({ ok: false, error: "precio_invalido" });
   });
 
-  it("un producto sin costo cargado se vende igual, con el costo vacío", () => {
+  it.each([5_000_000, 0])("sin costo cargado no se vende, tampoco como regalo (precio %s)", (precio) => {
+    const venta = calcularVenta({
+      producto: camisetaBoca({ custo_cents: null }),
+      cantidad: 1,
+      precioUnitarioCents: precio,
+    });
+    expect(venta).toEqual({ ok: false, error: "sin_costo" });
+    expect(venta.ok ? null : mensajeDeVentaInvalida(venta)).toBe(
+      "Antes de registrar la venta, cargá el costo de este producto.",
+    );
+  });
+
+  it("con costo $ 0 se vende", () => {
     expect(
       calcularVenta({
-        producto: camisetaBoca({ custo_cents: null }),
+        producto: camisetaBoca({ custo_cents: 0 }),
         cantidad: 1,
         precioUnitarioCents: 5_000_000,
       }),
-    ).toEqual({ ok: true, totalCents: 5_000_000, costoUnitarioCents: null });
+    ).toEqual({ ok: true, totalCents: 5_000_000, costoUnitarioCents: 0 });
   });
 });
 

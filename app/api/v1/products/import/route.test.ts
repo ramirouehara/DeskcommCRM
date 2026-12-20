@@ -140,8 +140,13 @@ function supabaseCom(
   };
 }
 
+/** O custo é obrigatório: põe a coluna em toda linha de uma planilha de exemplo. */
+function comCusto(conteudo: string, separador = ","): string {
+  return conteudo.replace(/^(?=.)/gm, () => `10${separador}`).replace(/^10/, "custo");
+}
+
 function csv(linhas: string): File {
-  const conteudo = `codigo,nome,preco\n${linhas}`;
+  const conteudo = comCusto(`codigo,nome,preco\n${linhas}`);
   return new File([conteudo], "catalogo.csv", { type: "text/csv" });
 }
 
@@ -235,7 +240,7 @@ describe("POST /api/v1/products/import — stock on price sheet imports", () => 
   it("accepts an explicit zero as a stock update", async () => {
     vi.mocked(createClient).mockResolvedValue(supabaseCom("BRL", ["P1"]) as never);
     const { POST } = await import("./route");
-    const arquivo = new File(["codigo,nome,preco,quantidade\nP1,Existing product,25,0"], "catalogo.csv", {
+    const arquivo = new File([comCusto("codigo,nome,preco,quantidade\nP1,Existing product,25,0")], "catalogo.csv", {
       type: "text/csv",
     });
 
@@ -379,7 +384,7 @@ describe("POST /api/v1/products/import — estoque inválido não chega ao banco
     vi.mocked(createClient).mockResolvedValue(supabaseCom("BRL", ["P1"]) as never);
     const { POST } = await import("./route");
     const arquivo = new File([
-      "codigo;nome;preco;estoque\nP1;Produto existente;10;-5\nP2;Produto novo;20;3\n",
+      comCusto("codigo;nome;preco;estoque\nP1;Produto existente;10;-5\nP2;Produto novo;20;3\n", ";"),
     ], "catalogo.csv", { type: "text/csv" });
 
     const res = await POST(await pedido(arquivo));
@@ -468,7 +473,7 @@ function servidorDeFotos(
 }
 
 function planilhaComFoto(linhas: string): File {
-  return new File([`codigo,nome,preco,foto\n${linhas}\n`], "catalogo.csv", { type: "text/csv" });
+  return new File([comCusto(`codigo,nome,preco,foto\n${linhas}\n`)], "catalogo.csv", { type: "text/csv" });
 }
 
 describe("POST /api/v1/products/import — foto por URL", () => {
@@ -534,7 +539,7 @@ describe("POST /api/v1/products/import — foto por URL", () => {
       await pedido(
         new File(
           [
-            `codigo,nome,preco,foto\nIP15,iPhone 15,5499,${URL_DA_FOTO}\nPERF,212 VIP,449.90,\n`,
+            comCusto(`codigo,nome,preco,foto\nIP15,iPhone 15,5499,${URL_DA_FOTO}\nPERF,212 VIP,449.90,\n`),
           ],
           "catalogo.csv",
           { type: "text/csv" },
@@ -729,7 +734,7 @@ describe("POST /api/v1/products/import — foto por URL", () => {
  */
 describe("POST /api/v1/products/import — a descrição da planilha", () => {
   function planilha(conteudo: string): File {
-    return new File([conteudo], "catalogo.csv", { type: "text/csv" });
+    return new File([comCusto(conteudo)], "catalogo.csv", { type: "text/csv" });
   }
 
   it("célula com texto escreve a descrição à parte, filtrando a organização; o upsert não a carrega", async () => {

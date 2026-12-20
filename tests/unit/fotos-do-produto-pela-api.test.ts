@@ -139,7 +139,7 @@ function pedidoDePatch(id: string, json: unknown): NextRequest {
   });
 }
 
-const produtoNovo = { codigo: "CARRO-1", nome: "Fiat Uno 2019", preco_cents: 4590000 };
+const produtoNovo = { codigo: "CARRO-1", nome: "Fiat Uno 2019", preco_cents: 4590000, custo_cents: 4000000 };
 
 describe("#3587 — fotos por URL na API de produto", () => {
   beforeEach(() => {

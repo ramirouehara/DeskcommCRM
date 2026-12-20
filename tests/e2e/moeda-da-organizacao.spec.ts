@@ -135,6 +135,7 @@ test.describe("moeda da organização", () => {
     await page.getByTestId("produto-codigo").fill(codigo);
     await page.getByLabel(/^Nome$/).fill("Producto de prueba MXN");
     await page.getByTestId("produto-preco").fill("249,90");
+    await page.getByTestId("produto-custo").fill("10,00");
     await page.getByTestId("salvar-produto").click();
     await expect(page.getByText(/produto cadastrado/i)).toBeVisible({ timeout: 15_000 });
 

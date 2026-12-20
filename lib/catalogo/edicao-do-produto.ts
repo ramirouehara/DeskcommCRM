@@ -1,4 +1,4 @@
-import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
+import { CUSTO_OBRIGATORIO, precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 
 /**
  * EDITAR O PRODUTO PELA TELA — o texto de quem digita vira o corpo do PATCH.
@@ -108,10 +108,9 @@ export function corpoDaEdicao(
   // erro com motivo, não um número chutado.
   const preco = precoParaCentavos(rascunho.preco);
   if (preco === null) return { corpo: {}, erro: t("Preço inválido. Escreva assim: 5.499,00") };
-  const custo = rascunho.custo.trim() === "" ? null : precoParaCentavos(rascunho.custo);
-  if (rascunho.custo.trim() !== "" && custo === null) {
-    return { corpo: {}, erro: t("Custo inválido.") };
-  }
+  if (rascunho.custo.trim() === "") return { corpo: {}, erro: t(CUSTO_OBRIGATORIO) };
+  const custo = precoParaCentavos(rascunho.custo);
+  if (custo === null) return { corpo: {}, erro: t("Custo inválido.") };
 
   // O código é identidade: mesma normalização do schema (espaço duplo vira
   // um), senão "IP15  " pareceria mudança e a rota devolveria 409.

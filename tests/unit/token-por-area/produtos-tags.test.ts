@@ -197,7 +197,7 @@ function formulario(arquivo: File): FormData {
 }
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0]);
-const CSV_NOVO = "codigo,nome,preco\nP-NOVO,Produto novo,10.00\n";
+const CSV_NOVO = "codigo,nome,preco,custo\nP-NOVO,Produto novo,10.00,5.00\n";
 
 function paramsDe(id: string) {
   return { params: Promise.resolve({ id }) };
@@ -333,7 +333,7 @@ describe("GET /api/v1/products — catálogo", () => {
 // POST /api/v1/products — cadastro (receita A, escrita: config:write)
 // ===========================================================================
 describe("POST /api/v1/products — cadastro de produto", () => {
-  const CORPO = { codigo: "P-NOVO", nome: "Produto novo", preco_cents: 1500 };
+  const CORPO = { codigo: "P-NOVO", nome: "Produto novo", preco_cents: 1500, custo_cents: 500 };
 
   it("token de A cadastra na organização de A, com audit de token", async () => {
     tokenDe(ORG_A, TOKEN_A, "admin");
@@ -591,7 +591,7 @@ describe("POST /api/v1/products/import — importação da planilha", () => {
 
   it("token de B importa o código P-A (de A): cria a linha em B e a de A fica intacta", async () => {
     tokenDe(ORG_B, TOKEN_B, "admin");
-    const csv = "codigo,nome,preco\nP-A,Produto de B com código de A,10.00\n";
+    const csv = "codigo,nome,preco,custo\nP-A,Produto de B com código de A,10.00,5.00\n";
     const res = await rotaImportar.POST(
       pedido("POST", CAMINHO_IMPORTAR, TOKEN_B, formulario(new File([csv], "catalogo.csv", { type: "text/csv" }))),
     );
@@ -609,7 +609,7 @@ describe("POST /api/v1/products/import — importação da planilha", () => {
 
   it("token com foto por URL na planilha: 422 foto_por_url_so_na_sessao, nada baixado nem gravado", async () => {
     tokenDe(ORG_A, TOKEN_A, "admin");
-    const csv = "codigo,nome,preco,foto\nP-NOVO,Produto novo,10.00,https://exemplo.com/foto.jpg\n";
+    const csv = "codigo,nome,preco,custo,foto\nP-NOVO,Produto novo,10.00,5.00,https://exemplo.com/foto.jpg\n";
     const res = await rotaImportar.POST(
       pedido("POST", CAMINHO_IMPORTAR, TOKEN_A, formulario(new File([csv], "catalogo.csv", { type: "text/csv" }))),
     );

@@ -11,7 +11,7 @@ import { apiClient } from "@/lib/api/client";
 import { queryDaTela } from "@/lib/catalogo/busca-da-tela";
 import { MAXIMO_DE_FOTOS } from "@/lib/catalogo/fotos";
 import { formatCents } from "@/lib/money";
-import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
+import { CUSTO_OBRIGATORIO, precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 
 import { EdicaoDoProduto } from "./_edicao";
 import { ComprasDelProducto } from "./_compras-del-producto";
@@ -68,8 +68,9 @@ function doRascunho(
 ): Record<string, unknown> | { erro: string } {
   const preco_cents = precoParaCentavos(r.preco);
   if (preco_cents === null) return { erro: t("Preço inválido. Escreva assim: 5.499,00") };
-  const custo_cents = r.custo.trim() === "" ? null : precoParaCentavos(r.custo);
-  if (r.custo.trim() !== "" && custo_cents === null) return { erro: t("Custo inválido.") };
+  if (r.custo.trim() === "") return { erro: t(CUSTO_OBRIGATORIO) };
+  const custo_cents = precoParaCentavos(r.custo);
+  if (custo_cents === null) return { erro: t("Custo inválido.") };
 
   return {
     codigo: r.codigo.trim(),
@@ -546,12 +547,13 @@ export function ProdutosClient({
               />
             </label>
             <label className="text-sm">
-              {t("Custo")} <span className="text-muted-foreground">{t("(opcional)")}</span>
+              {t("Custo")}
               <input
                 value={rascunho.custo}
                 onChange={(e) => setRascunho({ ...rascunho, custo: e.target.value })}
                 placeholder="4.100,00"
                 className="mt-1 h-9 w-full rounded-md border px-3"
+                data-testid="produto-custo"
               />
               <span className="mt-1 block text-xs text-muted-foreground">
                 {t("Serve para o atendente saber até onde pode negociar. Não aparece para o cliente.")}

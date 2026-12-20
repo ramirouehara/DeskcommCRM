@@ -14,14 +14,15 @@ export type ProductoParaVender = {
 };
 
 export type ResultadoDeVenta =
-  | { ok: true; totalCents: number; costoUnitarioCents: number | null }
-  | { ok: false; error: "cantidad_invalida" | "precio_invalido" }
+  | { ok: true; totalCents: number; costoUnitarioCents: number }
+  | { ok: false; error: "cantidad_invalida" | "precio_invalido" | "sin_costo" }
   | { ok: false; error: "sin_stock"; disponible: number };
 
 /**
  * R14 — total = cantidad × precio, con el costo del producto guardado en ese
  * momento. Si el producto controla stock, no se vende más de lo que hay.
  * Un regalo es una venta a $ 0: es válida.
+ * R23 — sin costo cargado no se vende: la ganancia quedaría mal para siempre.
  */
 export function calcularVenta(entrada: {
   producto: ProductoParaVender;
@@ -39,6 +40,7 @@ export function calcularVenta(entrada: {
   if (producto.controla_estoque && cantidad > producto.quantidade) {
     return { ok: false, error: "sin_stock", disponible: producto.quantidade };
   }
+  if (producto.custo_cents === null) return { ok: false, error: "sin_costo" };
 
   return {
     ok: true,
@@ -58,6 +60,9 @@ export function mensajeSinStock(disponible: number): string {
 export function mensajeDeVentaInvalida(resultado: Extract<ResultadoDeVenta, { ok: false }>): string {
   if (resultado.error === "sin_stock") return mensajeSinStock(resultado.disponible);
   if (resultado.error === "cantidad_invalida") return "La cantidad tiene que ser 1 o más.";
+  if (resultado.error === "sin_costo") {
+    return "Antes de registrar la venta, cargá el costo de este producto.";
+  }
   return "El precio no es válido.";
 }
 

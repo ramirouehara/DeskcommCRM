@@ -152,6 +152,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const supabase = authz.supabase;
   const lido = lerPlanilha(decodificado.texto, t, {
     capacidade: (await capacidadesDaOrganizacao(supabase, orgId)).includes("capacidade_do_produto"),
+    custoObrigatorio: true,
   });
   // Problema do ARQUIVO (falta a coluna de preço) é 422 com a frase inteira —
   // e não um relatório com 300 erros idênticos.

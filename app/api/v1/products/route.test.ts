@@ -65,7 +65,7 @@ function pedido(corpo: unknown): NextRequest {
   });
 }
 
-const PRODUTO = { codigo: "IP15", nome: "iPhone 15", preco_cents: 549900 };
+const PRODUTO = { codigo: "IP15", nome: "iPhone 15", preco_cents: 549900, custo_cents: 410000 };
 
 beforeEach(() => {
   vi.clearAllMocks();

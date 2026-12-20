@@ -170,7 +170,7 @@ export function EdicaoDoProduto({
           />
         </label>
         <label className="text-sm">
-          {t("Custo")} <span className="text-muted-foreground">{t("(opcional)")}</span>
+          {t("Custo")}
           <input
             value={rascunho.custo}
             onChange={(e) => setRascunho({ ...rascunho, custo: e.target.value })}

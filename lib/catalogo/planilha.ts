@@ -1,6 +1,6 @@
 import { MAXIMO_DE_FOTOS } from "@/lib/catalogo/fotos";
 import { parseCsv } from "@/lib/contacts/csv";
-import { precoParaCentavos } from "@/lib/schemas/produtos";
+import { CUSTO_OBRIGATORIO, precoParaCentavos } from "@/lib/schemas/produtos";
 
 /**
  * A PLANILHA DA LOJA — do arquivo que ela já tem para o catálogo.
@@ -249,7 +249,7 @@ export interface ResultadoDaLeitura {
 export function lerPlanilha(
   conteudo: string,
   t?: (text: string) => string,
-  opcoes: { capacidade?: boolean } = {},
+  opcoes: { capacidade?: boolean; custoObrigatorio?: boolean } = {},
 ): ResultadoDaLeitura | { erro: string } {
   const _t = t || ((x) => x);
   const linhas = parseCsv(conteudo).filter((l) => l.some((c) => c.trim() !== ""));
@@ -314,6 +314,15 @@ export function lerPlanilha(
     };
   }
 
+  if (opcoes.custoObrigatorio && !campos.has("custo")) {
+    return {
+      erro:
+        _t("A planilha precisa de uma coluna de custo. Encontrei: ") +
+        cabecalho.filter((c) => c.trim()).join(", ") +
+        ".",
+    };
+  }
+
   const produtos: LinhaImportada[] = [];
   const erros: ErroDaLinha[] = [];
   /** Chave sem caixa → a primeira linha que trouxe o código, como foi escrito ali. */
@@ -345,6 +354,10 @@ export function lerPlanilha(
     }
 
     const custoTexto = valor("custo");
+    if (opcoes.custoObrigatorio && custoTexto === "") {
+      erros.push({ linha: numeroNaPlanilha, motivo: _t(CUSTO_OBRIGATORIO) });
+      continue;
+    }
     const custo_cents = custoTexto === "" ? null : precoParaCentavos(custoTexto);
     if (custoTexto !== "" && custo_cents === null) {
       erros.push({

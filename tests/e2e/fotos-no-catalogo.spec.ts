@@ -153,6 +153,7 @@ test("gerente sobe, recusa não-imagem, reordena e remove fotos pela tela", asyn
   await page.getByTestId("produto-codigo").fill(CODIGO);
   await page.getByLabel(/^Nome$/).fill("Camiseta com foto");
   await page.getByTestId("produto-preco").fill("59,90");
+  await page.getByTestId("produto-custo").fill("10,00");
   await page.getByTestId("salvar-produto").click();
   await expect(page.getByText(/produto cadastrado/i)).toBeVisible({ timeout: 15_000 });
   await expect(linha(page)).toBeVisible({ timeout: 15_000 });
