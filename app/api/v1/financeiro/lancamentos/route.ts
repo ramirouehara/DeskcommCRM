@@ -86,7 +86,29 @@ export async function GET(req: NextRequest): Promise<Response> {
   const { data, error } = await q;
   if (error) return fail("internal_error", error.message, 500, { requestId });
 
-  return ok(data ?? [], { requestId });
+  // ANULADO (noventacamisetas#53): si ya hay un movimiento que lo anula. Se
+  // pregunta aparte y no por el período: la anulación lleva la fecha del día en
+  // que se hizo, que puede caer en otro mes que el original.
+  const ids = (data ?? []).map((l) => l.id);
+  const anulados = new Set<string>();
+  if (ids.length > 0) {
+    const { data: anulaciones, error: errorAnulaciones } = await supabase
+      .from("financial_entries")
+      .select("reverses_entry_id")
+      .eq("organization_id", authz.organizationId)
+      .in("reverses_entry_id", ids);
+    if (errorAnulaciones) {
+      return fail("internal_error", errorAnulaciones.message, 500, { requestId });
+    }
+    for (const a of anulaciones ?? []) {
+      if (a.reverses_entry_id) anulados.add(a.reverses_entry_id);
+    }
+  }
+
+  return ok(
+    (data ?? []).map((l) => ({ ...l, anulado: anulados.has(l.id) })),
+    { requestId },
+  );
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
