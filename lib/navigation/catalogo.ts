@@ -428,7 +428,10 @@ export const NAV_CATALOG = [
     icon: "Storefront",
     group: "crm",
     section: "Preparar a venda",
-    // SEM `sidebar`: mora atrás de "Ver tudo em CRM".
+    // Noventa Camisetas (21/12): sube al menú lateral. El dueño carga camisetas,
+    // stock y compras desde acá todos los días; no tiene que pasar por "Ver todo".
+    sidebar: true,
+    // Criterio original del CRM (antes de Noventa): SEM `sidebar`, morava atrás de "Ver tudo em CRM".
     //
     // O critério é QUEM CONSOME a tela, e a descrição acima já o entrega: o
     // preço quem responde é o atendente de IA, dentro da conversa. Esta tela é
@@ -1073,14 +1076,15 @@ export const NAV_CATALOG = [
     // "Quanto vendi" numa tela só: cartões de Vendas, Valor vendido, Ticket
     // médio e Conversão, o gráfico do período e a lista das vendas por funil e
     // tag. Fonte: os negócios GANHOS (`lib/relatorios/painel-de-vendas.ts`).
-    // SÓ NO HUB ("Ver tudo em Análise") e no ⌘K: o menu lateral está no teto
-    // medido de 15 itens (`tests/unit/interface-por-empresa.test.ts`).
+    // Noventa Camisetas (21/12): sube al menú lateral aunque pase el techo de 15
+    // ítems; el menú se desplaza (`tests/unit/interface-por-empresa.test.ts`).
     href: "/app/vendas",
     label: "Vendas",
     description: "Quanto você vendeu, o ticket médio e a conversão, com o gráfico do período.",
     icon: "CurrencyDollar",
     group: "analise",
     section: "Os números do período",
+    sidebar: true,
     minRole: "viewer",
   },
   {
@@ -1149,6 +1153,8 @@ export const NAV_CATALOG = [
     // pessoa — orçamento e criativo são da empresa inteira. Mesmo grau dos
     // outros dois vizinhos do grupo.
     minRole: "manager",
+    // Noventa Camisetas (21/12): sube al menú lateral; el dueño mira la pauta seguido.
+    sidebar: true,
   },
   {
     href: "/app/ads/google",

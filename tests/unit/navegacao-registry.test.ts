@@ -145,6 +145,8 @@ describe("sidebarGroups", () => {
       // teste existe para vigiar. A tela vive no hub do grupo e no ⌘K. Volta
       // para cá no dia em que o app souber que o módulo está ligado (hoje isso
       // é profile do compose, não estado que o aplicativo conheça).
+      // Noventa Camisetas (21/12): Productos sube al menú; el menú se desplaza.
+      "/app/products",
     ]);
     // E continua alcançável: o hub é a porta dela.
     expect(hubSections("crm", true, null).flatMap((s) => s.items.map((i) => i.href))).toContain(
@@ -175,11 +177,16 @@ describe("sidebarGroups", () => {
     ]);
   });
 
-  it("Análisis muestra Resultados y debajo Facturación; lo demás queda en el hub (noventacamisetas#52)", () => {
+  it("Análisis muestra Resultados, Facturación, Ventas y Meta Ads; lo demás queda en el hub", () => {
     const analise = sidebarGroups(MANAGER.platform, MANAGER.role).find(
       (g) => g.group.id === "analise",
     );
-    expect(analise?.items.map((i) => i.href)).toEqual(["/app/resultados", "/app/faturamento"]);
+    expect(analise?.items.map((i) => i.href)).toEqual([
+      "/app/resultados",
+      "/app/faturamento",
+      "/app/vendas",
+      "/app/ads/meta",
+    ]);
 
     const hub = hubSections("analise", MANAGER.platform, MANAGER.role).flatMap((s) =>
       s.items.map((i) => i.href),
