@@ -22,6 +22,10 @@ const TOPE_DE_SUPABASE = 1000;
  * Cliente simulado: anota las llamadas por tabla y devuelve las filas dadas,
  * respetando el tramo pedido y el tope de Supabase. `llamadas` guarda la
  * primera consulta a cada tabla; `tramos`, el `range` de todas.
+ *
+ * La consulta de las anulaciones (`origin = 'reversal'`) también lee
+ * `financial_entries`: se responde y se anota aparte, como
+ * `financial_entries:anulaciones`, y sin respuesta dada no trae filas.
  */
 function clienteSimulado(
   respuestas: Record<string, { data: unknown[] | null; error: { message: string } | null }>,
@@ -31,12 +35,17 @@ function clienteSimulado(
   const cliente = {
     from(tabla: string) {
       const registro: Llamada[] = [];
-      llamadas[tabla] ??= registro;
       let desde = 0;
       let hasta = Infinity;
       const consulta = {
         then: (resolver: (r: unknown) => unknown, rechazar?: (e: unknown) => unknown) => {
-          const { data, error } = respuestas[tabla] ?? sinFilas;
+          const esAnulacion = registro.some(
+            ([metodo, columna, valor]) =>
+              metodo === "eq" && columna === "origin" && valor === "reversal",
+          );
+          const clave = esAnulacion ? `${tabla}:anulaciones` : tabla;
+          llamadas[clave] ??= registro;
+          const { data, error } = respuestas[clave] ?? sinFilas;
           const filas = data?.slice(desde, hasta + 1).slice(0, TOPE_DE_SUPABASE) ?? null;
           return Promise.resolve({ data: filas, error }).then(resolver, rechazar);
         },
@@ -144,7 +153,7 @@ describe("leerDatosDelMes", () => {
     const datos = await leerDatosDelMes(cliente as never, "org-1", "2026-03");
 
     expect(llamadas.financial_entries).toEqual([
-      ["select", "amount_cents, entry_date"],
+      ["select", "id, amount_cents, entry_date"],
       ["eq", "organization_id", "org-1"],
       ["eq", "direction", "out"],
       ["in", "origin", ["manual", "recurring"]],
@@ -155,6 +164,60 @@ describe("leerDatosDelMes", () => {
       ["range", 0, 499],
     ]);
     expect(datos.gastosCents).toEqual([1_000_000, 2_000_000]);
+  });
+
+  it("un gasto anulado no cuenta (noventacamisetas#53)", async () => {
+    const { cliente, llamadas } = clienteSimulado({
+      catalog_product_sales: sinFilas,
+      financial_entries: {
+        data: [
+          { id: "g-1", amount_cents: 1_000_000, entry_date: "2026-03-01" },
+          { id: "g-2", amount_cents: 3_000_000, entry_date: "2026-03-10" },
+        ],
+        error: null,
+      },
+      "financial_entries:anulaciones": {
+        data: [{ reverses_entry_id: "g-2" }],
+        error: null,
+      },
+      catalog_products: sinFilas,
+    });
+
+    const datos = await leerDatosDelMes(cliente as never, "org-1", "2026-03");
+
+    expect(datos.gastosCents).toEqual([1_000_000]);
+    // Las anulaciones de un egreso son ingresos; se leen sin mirar la fecha,
+    // porque la anulación lleva la fecha del día en que se hizo.
+    expect(llamadas["financial_entries:anulaciones"]).toEqual([
+      ["select", "reverses_entry_id"],
+      ["eq", "organization_id", "org-1"],
+      ["eq", "origin", "reversal"],
+      ["eq", "direction", "in"],
+      ["order", "id"],
+      ["range", 0, 499],
+    ]);
+  });
+
+  it("el año tampoco cuenta los gastos anulados", async () => {
+    const { cliente } = clienteSimulado({
+      catalog_product_sales: sinFilas,
+      financial_entries: {
+        data: [
+          { id: "g-1", amount_cents: 1_000_000, entry_date: "2026-02-01" },
+          { id: "g-2", amount_cents: 3_000_000, entry_date: "2026-03-10" },
+        ],
+        error: null,
+      },
+      "financial_entries:anulaciones": { data: [{ reverses_entry_id: "g-1" }], error: null },
+      catalog_products: sinFilas,
+    });
+
+    const { meses } = await leerDatosDelAnio(cliente as never, "org-1", ["2026-03", "2026-02"]);
+
+    expect(meses.map((m) => [m.mes, m.gastosCents])).toEqual([
+      ["2026-03", [3_000_000]],
+      ["2026-02", []],
+    ]);
   });
 
   it("trae los productos de la organización con su nombre, stock y costo", async () => {

@@ -9,6 +9,7 @@
  * - Otros gastos: egresos de la caja (`financial_entries`) cargados a mano o
  *   recurrentes, pagados o pendientes, por la fecha del movimiento. Quedan
  *   afuera los ingresos de las ventas y los egresos que anulan una venta.
+ *   Un gasto anulado (noventacamisetas#53) no cuenta, como una venta anulada.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -102,11 +103,31 @@ async function leerVentas(supabase: SupabaseClient, orgId: string, rango: Rango)
   }));
 }
 
+/**
+ * Los egresos que tienen una anulación (noventacamisetas#53). La anulación de
+ * un egreso es un ingreso de origen `reversal`, con la fecha del día en que se
+ * hizo: por eso se leen todas, sin mirar el período.
+ */
+async function leerGastosAnulados(supabase: SupabaseClient, orgId: string) {
+  const filas = await leerTodas("las anulaciones", (desde, hasta) =>
+    supabase
+      .from("financial_entries")
+      .select("reverses_entry_id")
+      .eq("organization_id", orgId)
+      .eq("origin", "reversal")
+      .eq("direction", "in")
+      .order("id")
+      .range(desde, hasta),
+  );
+  return new Set(filas.map((a) => String(a.reverses_entry_id)));
+}
+
 async function leerGastos(supabase: SupabaseClient, orgId: string, rango: Rango) {
+  const anulados = await leerGastosAnulados(supabase, orgId);
   const filas = await leerTodas("los gastos", (desde, hasta) =>
     supabase
       .from("financial_entries")
-      .select("amount_cents, entry_date")
+      .select("id, amount_cents, entry_date")
       .eq("organization_id", orgId)
       .eq("direction", "out")
       .in("origin", ["manual", "recurring"])
@@ -116,10 +137,12 @@ async function leerGastos(supabase: SupabaseClient, orgId: string, rango: Rango)
       .order("id")
       .range(desde, hasta),
   );
-  return filas.map((g) => ({
-    mes: String(g.entry_date).slice(0, 7),
-    montoCents: Number(g.amount_cents),
-  }));
+  return filas
+    .filter((g) => !anulados.has(String(g.id)))
+    .map((g) => ({
+      mes: String(g.entry_date).slice(0, 7),
+      montoCents: Number(g.amount_cents),
+    }));
 }
 
 async function leerProductos(

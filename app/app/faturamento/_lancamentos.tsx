@@ -16,6 +16,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
 import { diaDeHojeLocal } from "@/lib/ai/pacing-knobs";
+import {
+  calcularAnulacionDeMovimiento,
+  puedeAnularMovimiento,
+  type MovimientoParaAnular,
+} from "@/lib/financeiro/anulacion-de-movimiento";
 import { formatCents, parseReaisToCents } from "@/lib/money";
 
 export type Lancamento = {
@@ -28,7 +33,18 @@ export type Lancamento = {
   entry_date: string;
   status: "pending" | "paid";
   origin: string;
+  /** Ya hay un movimiento que lo anula (noventacamisetas#53). */
+  anulado?: boolean;
 };
+
+const paraAnular = (l: Lancamento): MovimientoParaAnular => ({
+  origen: l.origin,
+  pagado: l.status === "paid",
+  anulado: l.anulado === true,
+  direccion: l.direction,
+  montoCents: l.amount_cents,
+  descripcion: l.description,
+});
 
 export type Conta = { id: string; name: string };
 
@@ -48,6 +64,8 @@ export function ListaDeLancamentos({
   onCriar,
   onPagar,
   onRemover,
+  onAnular,
+  anulando = false,
 }: {
   lancamentos: Lancamento[];
   contas: Conta[];
@@ -67,8 +85,27 @@ export function ListaDeLancamentos({
   onCriar: (corpo: Record<string, unknown>) => void;
   onPagar: (id: string) => void;
   onRemover: (id: string) => void;
+  /**
+   * Anular un movimiento manual pagado (noventacamisetas#53). Devuelve si salió
+   * bien, para cerrar el cuadro del motivo.
+   */
+  onAnular?: (id: string, motivo: string) => Promise<boolean>;
+  anulando?: boolean;
 }) {
   const t = useT();
+  const [aAnular, setAAnular] = useState<Lancamento | null>(null);
+  const [motivo, setMotivo] = useState("");
+  const anulacion = aAnular
+    ? calcularAnulacionDeMovimiento({ movimiento: paraAnular(aAnular), motivo: "-" })
+    : null;
+
+  async function confirmarAnulacion() {
+    if (!onAnular || !aAnular || motivo.trim() === "" || anulando) return;
+    if (await onAnular(aAnular.id, motivo)) {
+      setAAnular(null);
+      setMotivo("");
+    }
+  }
   const [descricao, setDescricao] = useState("");
   const [valor, setValor] = useState("");
   const [direcao, setDirecao] = useState<"in" | "out">("out");
@@ -201,6 +238,11 @@ export function ListaDeLancamentos({
                   {comServicos && l.origin !== "manual" ? (
                     <span className="ml-2 text-xs text-text-muted">{t("de comanda")}</span>
                   ) : null}
+                  {l.anulado ? (
+                    <span className="ml-2 text-xs text-text-muted" data-testid={`anulado-${l.id}`}>
+                      anulado
+                    </span>
+                  ) : null}
                 </td>
                 <td className="py-1 text-right tabular-nums">
                   {l.direction === "out" ? "-" : "+"}
@@ -232,12 +274,67 @@ export function ListaDeLancamentos({
                       ) : null}
                     </>
                   ) : null}
+                  {onAnular && podeLancar && puedeAnularMovimiento(paraAnular(l)) ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAAnular(l);
+                        setMotivo("");
+                      }}
+                      className="text-xs text-destructive max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center max-md:justify-center"
+                      data-testid={`anular-${l.id}`}
+                    >
+                      Anular
+                    </button>
+                  ) : null}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+
+      {aAnular && anulacion?.ok ? (
+        <section
+          aria-label="Anular movimiento"
+          className="mt-3 max-w-xl rounded-md border border-destructive/40 bg-background p-3 text-sm"
+          data-testid="anular-movimiento"
+        >
+          <h3 className="font-semibold">
+            Anular «{aAnular.description ?? "movimiento"}» del {aAnular.entry_date}
+          </h3>
+          <p className="mt-2 text-text-muted">
+            Anular sirve para corregir un error de carga. El movimiento no se borra: se anota
+            {anulacion.direccion === "in" ? " un ingreso" : " un egreso"} de{" "}
+            {formatCents(aAnular.amount_cents, aAnular.currency)} con la fecha de hoy que lo
+            compensa.
+          </p>
+          <label className="mt-3 block font-medium">
+            Motivo (obligatorio)
+            <textarea
+              rows={3}
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              placeholder="Ej.: se cargó dos veces"
+              className="mt-1 block w-full rounded-md border px-3 py-2 font-normal"
+              data-testid="anular-movimiento-motivo"
+            />
+          </label>
+          <div className="mt-3 flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setAAnular(null)}>
+              Volver
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={motivo.trim() === "" || anulando}
+              onClick={() => void confirmarAnulacion()}
+              data-testid="anular-movimiento-confirmar"
+            >
+              {anulando ? "Anulando…" : "Anular movimiento"}
+            </Button>
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }
