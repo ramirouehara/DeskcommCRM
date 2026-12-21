@@ -61,7 +61,7 @@ export default async function ResultadosPage({
     moedaDaOrganizacao(supabase, activeOrg.orgId),
   ]);
 
-  const resultado = resultadoDelMes(datos.ventas, datos.gastosCents);
+  const resultado = resultadoDelMes(datos.ventas, datos.gastosCents, datos.ingresosCents);
   const porProducto = gananciaPorProducto(datos.ventas);
   const stock = valorDelStock(datos.productos);
   const sinCosto = stockSinCosto(datos.productos);
@@ -70,6 +70,7 @@ export default async function ResultadosPage({
   const nombre = (id: string) => nombres.get(id) ?? "Producto";
   const plata = (cents: number) => formatCents(cents, moneda);
   const restar = (cents: number) => `− ${plata(cents)}`;
+  const sumar = (cents: number) => `+ ${plata(cents)}`;
 
   const nombreDelMes = new Intl.DateTimeFormat("es-AR", { month: "long", timeZone: "UTC" }).format(
     new Date(`${mes}-01T12:00:00Z`),
@@ -121,14 +122,16 @@ export default async function ResultadosPage({
           <MontoGrande texto={montoDelResultado} color={colorDelResultado} />
           <p className="text-sm font-light text-text-muted">
             {esPerdida
-              ? "Los otros gastos del mes superaron la ganancia bruta."
-              : "Ventas menos el costo de lo vendido y los otros gastos del mes."}
+              ? "Los otros gastos del mes superaron la ganancia bruta y los otros ingresos."
+              : "Ventas menos el costo de lo vendido, más los otros ingresos y menos los otros gastos del mes."}
           </p>
         </div>
         <dl className="flex flex-col rounded-md border border-border px-6 py-2 text-sm">
           <Linea nombre="Ventas" monto={plata(resultado.ventasCents)} />
           <Linea nombre="Costo de lo vendido" monto={restar(resultado.costoCents)} />
           <Linea nombre="Ganancia bruta" monto={plata(resultado.gananciaBrutaCents)} destacada />
+          {/* Lo cargado a mano en Facturación (noventacamisetas#54). */}
+          <Linea nombre="Otros ingresos" monto={sumar(resultado.ingresosCents)} />
           <Linea nombre="Otros gastos" monto={restar(resultado.gastosCents)} />
           <div className={`flex justify-between py-3 font-bold ${colorDelResultado}`}>
             <dt>{etiqueta}</dt>

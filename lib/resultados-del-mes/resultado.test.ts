@@ -26,11 +26,37 @@ describe("resultadoDelMes", () => {
       ventasCents: 10_000_000,
       costoCents: 6_000_000,
       gananciaBrutaCents: 4_000_000,
+      ingresosCents: 0,
       gastosCents: 1_000_000,
       resultadoCents: 3_000_000,
       ventasSinCosto: 0,
       productosSinCosto: [],
     });
+  });
+
+  it("un ingreso cargado a mano de $ 10.000 suma al resultado (noventacamisetas#54)", () => {
+    const ventas = [
+      {
+        productoId: "boca",
+        cantidad: 2,
+        precioUnitarioCents: 5_000_000,
+        costoUnitarioCents: 3_000_000,
+      },
+    ];
+
+    const r = resultadoDelMes(ventas, [1_000_000], [1_000_000]);
+
+    // Ganancia bruta $ 40.000 + otros ingresos $ 10.000 − otros gastos $ 10.000.
+    expect(r.gananciaBrutaCents).toBe(4_000_000);
+    expect(r.ingresosCents).toBe(1_000_000);
+    expect(r.resultadoCents).toBe(4_000_000);
+  });
+
+  it("sin ventas, los otros ingresos solos ya son ganancia", () => {
+    const r = resultadoDelMes([], [], [500_000, 1_000_000]);
+
+    expect(r.ingresosCents).toBe(1_500_000);
+    expect(r.resultadoCents).toBe(1_500_000);
   });
 
   it("si los gastos superan la ganancia bruta, el resultado es negativo (pérdida)", () => {
@@ -99,6 +125,7 @@ describe("resultadoDelMes", () => {
       ventasCents: 0,
       costoCents: 0,
       gananciaBrutaCents: 0,
+      ingresosCents: 0,
       gastosCents: 0,
       resultadoCents: 0,
       ventasSinCosto: 0,

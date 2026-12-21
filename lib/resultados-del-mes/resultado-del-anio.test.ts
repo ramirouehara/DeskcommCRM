@@ -48,6 +48,19 @@ describe("resultadoDelAnio", () => {
     expect(filas[2]).toEqual({ mes: "2026-01", ventasCents: 0, resultadoCents: 0 });
   });
 
+  it("los otros ingresos de cada mes suman a su ganancia y al total del año (noventacamisetas#54)", () => {
+    const anio = resultadoDelAnio([
+      { mes: "2026-02", ventas: [], gastosCents: [], ingresosCents: [1_000_000] },
+      { mes: "2026-01", ventas: [venta()], gastosCents: [1_000_000], ingresosCents: [500_000] },
+    ]);
+
+    expect(anio.meses).toEqual([
+      { mes: "2026-02", ventasCents: 0, resultadoCents: 1_000_000 },
+      { mes: "2026-01", ventasCents: 10_000_000, resultadoCents: 3_500_000 },
+    ]);
+    expect(anio.resultadoCents).toBe(4_500_000);
+  });
+
   it("informa las ventas sin costo de todo el año, con los productos sin repetir", () => {
     const sinCosto = venta({ costoUnitarioCents: null });
     const anio = resultadoDelAnio([

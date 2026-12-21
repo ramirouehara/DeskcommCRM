@@ -2,7 +2,7 @@
  * Resultado del mes (HU14 de Noventa Camisetas).
  *
  * Reglas puras, sin Supabase ni React: la pantalla "Resultados" les pasa las
- * ventas no anuladas y los otros gastos del mes, ya leídos de la base.
+ * ventas no anuladas y los otros ingresos y gastos del mes, ya leídos de la base.
  * Los montos van en centavos enteros, como en todo el CRM.
  */
 
@@ -18,6 +18,8 @@ export type ResultadoDelMes = {
   ventasCents: number;
   costoCents: number;
   gananciaBrutaCents: number;
+  /** Otros ingresos: los cargados a mano en la caja (noventacamisetas#54). */
+  ingresosCents: number;
   gastosCents: number;
   resultadoCents: number;
   /** Ventas con el costo vacío: cuentan con costo $ 0 y la pantalla lo informa. */
@@ -28,13 +30,18 @@ export type ResultadoDelMes = {
 
 /**
  * R17 — ventas − costo de lo vendido = ganancia bruta;
- * ganancia bruta − otros gastos = resultado (negativo = pérdida).
+ * ganancia bruta + otros ingresos − otros gastos = resultado (negativo = pérdida).
  * Una venta sin costo cargado cuenta con costo $ 0 y se informa.
  */
-export function resultadoDelMes(ventas: VentaDelMes[], gastosCents: number[]): ResultadoDelMes {
+export function resultadoDelMes(
+  ventas: VentaDelMes[],
+  gastosCents: number[],
+  ingresosCents: number[] = [],
+): ResultadoDelMes {
   const ventasCents = sumar(ventas.map((v) => v.cantidad * v.precioUnitarioCents));
   const costoCents = sumar(ventas.map((v) => v.cantidad * (v.costoUnitarioCents ?? 0)));
   const gananciaBrutaCents = ventasCents - costoCents;
+  const totalIngresosCents = sumar(ingresosCents);
   const totalGastosCents = sumar(gastosCents);
   const sinCosto = ventas.filter((v) => v.costoUnitarioCents === null);
 
@@ -42,8 +49,9 @@ export function resultadoDelMes(ventas: VentaDelMes[], gastosCents: number[]): R
     ventasCents,
     costoCents,
     gananciaBrutaCents,
+    ingresosCents: totalIngresosCents,
     gastosCents: totalGastosCents,
-    resultadoCents: gananciaBrutaCents - totalGastosCents,
+    resultadoCents: gananciaBrutaCents + totalIngresosCents - totalGastosCents,
     ventasSinCosto: sinCosto.length,
     productosSinCosto: [...new Set(sinCosto.map((v) => v.productoId))],
   };

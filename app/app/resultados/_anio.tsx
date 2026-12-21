@@ -72,7 +72,7 @@ export async function PanelDelAnio({
         <Cartel
           titulo={`${esPerdida ? "Pérdida" : "Ganancia"} de ${anio}`}
           monto={plata(resultado.resultadoCents)}
-          aclaracion="Lo que vendiste, menos lo que te costó y menos los otros gastos."
+          aclaracion="Lo que vendiste, menos lo que te costó, más los otros ingresos y menos los otros gastos."
           color={esPerdida ? "text-warning" : ""}
         />
         <Cartel
