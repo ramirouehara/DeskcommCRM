@@ -19,6 +19,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
+import { toast } from "sonner";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { RankingsDeNegociosGanhos } from "@/components/relatorios/rankings-de-negocios-ganhos";
@@ -204,6 +205,18 @@ export function Faturamento({
     onError: showApiError,
   });
 
+  // Anular un movimiento manual pagado (noventacamisetas#53): el opuesto cambia
+  // el saldo, así que recarga lista y relatório igual que las otras escrituras.
+  const anular = useMutation({
+    mutationFn: ({ id, motivo }: { id: string; motivo: string }) =>
+      apiClient.post(`/api/v1/financeiro/lancamentos/${id}/anular`, { motivo }),
+    onSuccess: () => {
+      recarregar();
+      toast.success("Movimiento anulado.");
+    },
+    onError: showApiError,
+  });
+
   const variasMoedas = blocos.length > 1;
 
   return (
@@ -286,6 +299,15 @@ export function Faturamento({
         onCriar={(corpo) => criar.mutate(corpo)}
         onPagar={(id) => pagar.mutate(id)}
         onRemover={(id) => remover.mutate(id)}
+        onAnular={async (id, motivo) => {
+          try {
+            await anular.mutateAsync({ id, motivo });
+            return true;
+          } catch {
+            return false;
+          }
+        }}
+        anulando={anular.isPending}
       />
     </div>
   );
