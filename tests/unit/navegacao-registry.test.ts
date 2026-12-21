@@ -147,9 +147,9 @@ describe("sidebarGroups", () => {
       // é profile do compose, não estado que o aplicativo conheça).
     ]);
     // E continua alcançável: o hub é a porta dela.
-    expect(
-      hubSections("crm", true, null).flatMap((s) => s.items.map((i) => i.href)),
-    ).toContain("/app/comandas");
+    expect(hubSections("crm", true, null).flatMap((s) => s.items.map((i) => i.href))).toContain(
+      "/app/comandas",
+    );
     expect(NAV_GROUPS.find((g) => g.id === "crm")?.hub?.href).toBe("/app/crm");
   });
 
@@ -174,6 +174,18 @@ describe("sidebarGroups", () => {
       "/app/ai/cases",
     ]);
   });
+
+  it("Análisis muestra Resultados y debajo Facturación; lo demás queda en el hub (noventacamisetas#52)", () => {
+    const analise = sidebarGroups(MANAGER.platform, MANAGER.role).find(
+      (g) => g.group.id === "analise",
+    );
+    expect(analise?.items.map((i) => i.href)).toEqual(["/app/resultados", "/app/faturamento"]);
+
+    const hub = hubSections("analise", MANAGER.platform, MANAGER.role).flatMap((s) =>
+      s.items.map((i) => i.href),
+    );
+    expect(hub).toEqual(expect.arrayContaining(["/app/metrics", "/app/ads/meta"]));
+  });
 });
 
 describe("hubSections", () => {
@@ -182,7 +194,11 @@ describe("hubSections", () => {
     // dia contra o que se define uma vez. Lista EXATA: `toContain` deixaria uma
     // tela nova entrar sem que ninguém decidisse de que lado dela ela cai.
     const secoes = hubSections("crm", true, null);
-    expect(secoes.map((s) => s.section)).toEqual(["O dia a dia da venda", "Preparar a venda", "Fechar a venda"]);
+    expect(secoes.map((s) => s.section)).toEqual([
+      "O dia a dia da venda",
+      "Preparar a venda",
+      "Fechar a venda",
+    ]);
     expect(secoes.flatMap((s) => s.items.map((i) => i.href))).toEqual([
       "/app/prospecting",
       // Doc 208 (A): a fila de espera da agenda. Só com o módulo instalado.
@@ -240,7 +256,8 @@ describe("hubSections", () => {
   it("o catálogo de serviços só tem porta com o módulo catalogo_servicos instalado (#3480)", () => {
     const hrefs = (modulos: readonly ModuloOpcional[]) =>
       hubSections("crm", true, null, undefined, modulos).flatMap((s) => s.items.map((i) => i.href));
-    const busca = (modulos: readonly ModuloOpcional[]) => searchable(true, null, undefined, modulos).map((d) => d.href);
+    const busca = (modulos: readonly ModuloOpcional[]) =>
+      searchable(true, null, undefined, modulos).map((d) => d.href);
     expect(dest("/app/servicos").modulo).toBe("catalogo_servicos");
     expect(hrefs([])).not.toContain("/app/servicos");
     expect(busca([])).not.toContain("/app/servicos");

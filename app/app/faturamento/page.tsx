@@ -4,6 +4,8 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { moedaDaOrganizacao } from "@/lib/catalogo/moeda-da-org";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { moduloDaEmpresaLigado } from "@/lib/organizacao/capacidades";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 import { Faturamento } from "./_client";
@@ -43,17 +45,28 @@ export default async function Page() {
   if (!puedeVer) redirect("/app");
 
   const t = (texto: string) => traduzir(texto, user.idioma);
-  const moedaDaOrg = await moedaDaOrganizacao(await createClient(), org.orgId);
+  // Con las Comandas apagadas para la empresa (Configuración › Módulos), la
+  // pantalla deja solo la plata que entró y salió (noventacamisetas#52).
+  const [moedaDaOrg, comServicos] = await Promise.all([
+    moedaDaOrganizacao(await createClient(), org.orgId),
+    moduloDaEmpresaLigado(createAdminClient(), org.orgId, "comandas"),
+  ]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div>
         <h1 className="text-xl font-semibold">{t("Faturamento")}</h1>
         <p className="text-sm text-text-muted">
-          {t("Quanto entrou, de que forma, e quanto cada pessoa tem a receber.")}
+          {comServicos
+            ? t("Quanto entrou, de que forma, e quanto cada pessoa tem a receber.")
+            : t("Quanto dinheiro entrou e saiu, e os gastos que você registra à mão.")}
         </p>
       </div>
-      <Faturamento podeLancar={ROLE_RANK[org.role] >= ROLE_RANK.agent} moedaDaOrg={moedaDaOrg} />
+      <Faturamento
+        podeLancar={ROLE_RANK[org.role] >= ROLE_RANK.agent}
+        moedaDaOrg={moedaDaOrg}
+        comServicos={comServicos}
+      />
     </div>
   );
 }

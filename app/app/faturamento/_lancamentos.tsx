@@ -44,6 +44,7 @@ export function ListaDeLancamentos({
   contas,
   moeda,
   podeLancar,
+  comServicos = true,
   onCriar,
   onPagar,
   onRemover,
@@ -58,6 +59,11 @@ export function ListaDeLancamentos({
    */
   moeda: string;
   podeLancar: boolean;
+  /**
+   * Sin Comandas no hay de dónde venir "de comanda": las ventas y compras de
+   * productos también nacen con `origin` distinto de `manual` (noventacamisetas#52).
+   */
+  comServicos?: boolean;
   onCriar: (corpo: Record<string, unknown>) => void;
   onPagar: (id: string) => void;
   onRemover: (id: string) => void;
@@ -192,7 +198,7 @@ export function ListaDeLancamentos({
                 <td className="py-1 text-text-muted">{l.entry_date}</td>
                 <td className="py-1 max-md:order-first max-md:basis-full">
                   {l.description ?? "—"}
-                  {l.origin !== "manual" ? (
+                  {comServicos && l.origin !== "manual" ? (
                     <span className="ml-2 text-xs text-text-muted">{t("de comanda")}</span>
                   ) : null}
                 </td>
