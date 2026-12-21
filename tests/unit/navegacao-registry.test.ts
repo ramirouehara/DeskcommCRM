@@ -138,6 +138,10 @@ describe("sidebarGroups", () => {
       "/app/kanban",
       "/app/contacts",
       "/app/tasks",
+      // Noventa Camisetas (21/12): Productos sube al menú porque el dueño carga
+      // camisetas, stock y compras todos los días. Con esto el menú pasa de 15
+      // ítems y en 1280×900 se desplaza: es una decisión aceptada.
+      "/app/products",
       // "/app/calls" (telefonia por SIP) NÃO entra aqui, e a ausência é a
       // decisão: o módulo é OPCIONAL e nasce desligado (doc 27), então a porta
       // no sidebar custaria um item a TODA instalação — e o vigésimo item é o
@@ -175,11 +179,18 @@ describe("sidebarGroups", () => {
     ]);
   });
 
-  it("Análisis muestra Resultados y debajo Facturación; lo demás queda en el hub (noventacamisetas#52)", () => {
+  it("Análisis muestra Resultados, Facturación, Ventas y Anuncios de Meta; lo demás queda en el hub", () => {
+    // noventacamisetas#52 dejó Resultados y Facturación; el 21/12 subieron Ventas
+    // y Anuncios de Meta, que el dueño mira seguido.
     const analise = sidebarGroups(MANAGER.platform, MANAGER.role).find(
       (g) => g.group.id === "analise",
     );
-    expect(analise?.items.map((i) => i.href)).toEqual(["/app/resultados", "/app/faturamento"]);
+    expect(analise?.items.map((i) => i.href)).toEqual([
+      "/app/resultados",
+      "/app/faturamento",
+      "/app/vendas",
+      "/app/ads/meta",
+    ]);
 
     const hub = hubSections("analise", MANAGER.platform, MANAGER.role).flatMap((s) =>
       s.items.map((i) => i.href),
