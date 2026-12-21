@@ -25,6 +25,13 @@ vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
 vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => undefined) }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn(async () => null) }));
 vi.mock("@/lib/catalogo/moeda-da-org", () => ({ moedaDaOrganizacao: vi.fn(async () => "ARS") }));
+// La página mira si la empresa tiene las Comandas prendidas (noventacamisetas#52),
+// con el cliente admin que acá es un objeto vacío. Esa lectura no es la puerta que
+// se mide: se responde "apagadas", como en Noventa.
+vi.mock("@/lib/organizacao/capacidades", async (original) => ({
+  ...((await original()) as object),
+  moduloDaEmpresaLigado: vi.fn(async () => false),
+}));
 vi.mock("@/app/app/faturamento/_client", () => ({ Faturamento: () => null }));
 
 import { fail } from "@/lib/api/wrappers";
