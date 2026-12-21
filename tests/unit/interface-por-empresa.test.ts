@@ -184,11 +184,38 @@ describe("medição da folga (pergunta de aceite da issue #1341)", () => {
    * vínculo. O issue publicou 15 itens (atendimento 4, CRM 3, IA 3, canais 2,
    * análise 3); desde noventacamisetas#52 Análise tem 2 (Resultados e
    * Facturación), então são 14, medidos aqui pelo módulo que alimenta o menu.
+   *
+   * Noventa Camisetas: Productos, Ventas y Meta Ads suben al menú lateral para
+   * que el dueño no tenga que entrar a "Ver todo". Son 17 ítems: con la interfaz
+   * completa el menú pasa el techo de 15 y se desplaza (decisión del 21/12).
    */
-  it("hoje: 14 itens no menu lateral, folga 1 (o teto da dobra a 1280x900 é 15)", () => {
-    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(14);
+  it("hoy: 17 ítems en el menú lateral con la interfaz completa", () => {
+    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(17);
     // `undefined` é o caminho de quem não tem escolha nenhuma gravada
-    expect(itensNoMenuLateral(undefined)).toBe(14);
+    expect(itensNoMenuLateral(undefined)).toBe(17);
+  });
+
+  it("Productos, Ventas y Meta Ads están en el menú lateral, no solo en el hub", () => {
+    const enElMenu = sidebarGroups(false, "admin", INTERFACE_COMPLETA)
+      .flatMap((grupo) => grupo.items)
+      .map((item) => item.href);
+    expect(enElMenu).toEqual(expect.arrayContaining(["/app/products", "/app/vendas", "/app/ads/meta"]));
+  });
+
+  it("el gerente con sus 7 secciones ve las 7 en el menú lateral", () => {
+    const delGerente = {
+      preset: "completa",
+      destinos: [
+        "/app/inbox",
+        "/app/contacts",
+        "/app/products",
+        "/app/vendas",
+        "/app/resultados",
+        "/app/faturamento",
+        "/app/ads/meta",
+      ],
+    };
+    expect(itensNoMenuLateral(delGerente, "admin")).toBe(7);
   });
 
   /**
@@ -196,8 +223,8 @@ describe("medição da folga (pergunta de aceite da issue #1341)", () => {
    * A escolha da empresa é interseção, então o menu só ENCOLHE — a mudança não
    * tem como empurrar o instrumento de tela para o vermelho.
    */
-  it("configuração COMPLETA (ninguém escolheu): 14 itens, folga 1 — igual a hoje", () => {
-    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(14);
+  it("configuración COMPLETA (nadie eligió): 17 ítems, igual que hoy", () => {
+    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(17);
   });
 
   it("configuração SIMPLIFICADA (empresa escolhe o preset): 6 itens, folga 9", () => {
