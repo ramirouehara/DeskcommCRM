@@ -10,7 +10,14 @@ import {
   resultadoDelAnio,
 } from "@/lib/resultados-del-mes/resultado-del-anio";
 
-import { AvisoSinCosto, CLASE_DEL_CAMPO, Encabezado, MontoGrande, SORA } from "./_partes";
+import {
+  AvisoSinCosto,
+  BotonDeMovimientos,
+  CLASE_DEL_CAMPO,
+  Encabezado,
+  MontoGrande,
+  SORA,
+} from "./_partes";
 
 /**
  * El año (issue #45 de Noventa Camisetas): ganancia y ventas en total, y una
@@ -141,6 +148,11 @@ export async function PanelDelAnio({
           </table>
         </div>
       </section>
+
+      <BotonDeMovimientos
+        href={`/app/resultados/movimientos?mes=${meses[0] ?? `${anio}-12`}&ver=anio`}
+        texto={`Ver los movimientos de ${anio}`}
+      />
     </div>
   );
 }
