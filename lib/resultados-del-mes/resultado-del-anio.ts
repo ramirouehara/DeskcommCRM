@@ -8,7 +8,13 @@ import { mesEnArgentina } from "./fechas";
 import { resultadoDelMes, type VentaDelMes } from "./resultado";
 
 /** Lo que se leyó de la base para un mes (`AAAA-MM`). */
-export type DatosDeUnMes = { mes: string; ventas: VentaDelMes[]; gastosCents: number[] };
+export type DatosDeUnMes = {
+  mes: string;
+  ventas: VentaDelMes[];
+  gastosCents: number[];
+  /** Otros ingresos cargados a mano (noventacamisetas#54). */
+  ingresosCents?: number[];
+};
 
 export type ResultadoDelAnio = {
   meses: { mes: string; ventasCents: number; resultadoCents: number }[];
@@ -20,7 +26,10 @@ export type ResultadoDelAnio = {
 
 /** R21 — una fila por mes y el total, que es la suma de esas filas. */
 export function resultadoDelAnio(datos: DatosDeUnMes[]): ResultadoDelAnio {
-  const porMes = datos.map((d) => ({ mes: d.mes, ...resultadoDelMes(d.ventas, d.gastosCents) }));
+  const porMes = datos.map((d) => ({
+    mes: d.mes,
+    ...resultadoDelMes(d.ventas, d.gastosCents, d.ingresosCents),
+  }));
   const sumar = (campo: "ventasCents" | "resultadoCents" | "ventasSinCosto") =>
     porMes.reduce((total, m) => total + m[campo], 0);
 

@@ -23,9 +23,10 @@ const TOPE_DE_SUPABASE = 1000;
  * respetando el tramo pedido y el tope de Supabase. `llamadas` guarda la
  * primera consulta a cada tabla; `tramos`, el `range` de todas.
  *
- * La consulta de las anulaciones (`origin = 'reversal'`) también lee
- * `financial_entries`: se responde y se anota aparte, como
- * `financial_entries:anulaciones`, y sin respuesta dada no trae filas.
+ * La consulta de las anulaciones (`origin = 'reversal'`) y la de los otros
+ * ingresos (`direction = 'in'`) también leen `financial_entries`: se responden
+ * y se anotan aparte, como `financial_entries:anulaciones` y
+ * `financial_entries:ingresos`, y sin respuesta dada no traen filas.
  */
 function clienteSimulado(
   respuestas: Record<string, { data: unknown[] | null; error: { message: string } | null }>,
@@ -43,7 +44,15 @@ function clienteSimulado(
             ([metodo, columna, valor]) =>
               metodo === "eq" && columna === "origin" && valor === "reversal",
           );
-          const clave = esAnulacion ? `${tabla}:anulaciones` : tabla;
+          const esIngreso = registro.some(
+            ([metodo, columna, valor]) =>
+              metodo === "eq" && columna === "direction" && valor === "in",
+          );
+          const clave = esAnulacion
+            ? `${tabla}:anulaciones`
+            : esIngreso
+              ? `${tabla}:ingresos`
+              : tabla;
           llamadas[clave] ??= registro;
           const { data, error } = respuestas[clave] ?? sinFilas;
           const filas = data?.slice(desde, hasta + 1).slice(0, TOPE_DE_SUPABASE) ?? null;
@@ -186,13 +195,44 @@ describe("leerDatosDelMes", () => {
     const datos = await leerDatosDelMes(cliente as never, "org-1", "2026-03");
 
     expect(datos.gastosCents).toEqual([1_000_000]);
-    // Las anulaciones de un egreso son ingresos; se leen sin mirar la fecha,
-    // porque la anulación lleva la fecha del día en que se hizo.
+    // Las anulaciones se leen sin mirar la fecha, porque la anulación lleva
+    // la fecha del día en que se hizo. Sirven para gastos y para ingresos.
     expect(llamadas["financial_entries:anulaciones"]).toEqual([
       ["select", "reverses_entry_id"],
       ["eq", "organization_id", "org-1"],
       ["eq", "origin", "reversal"],
+      ["order", "id"],
+      ["range", 0, 499],
+    ]);
+  });
+
+  it("trae como otros ingresos los ingresos manuales y recurrentes del mes, sin los anulados (noventacamisetas#54)", async () => {
+    const { cliente, llamadas } = clienteSimulado({
+      catalog_product_sales: sinFilas,
+      financial_entries: sinFilas,
+      "financial_entries:ingresos": {
+        data: [
+          { id: "i-1", amount_cents: 1_000_000, entry_date: "2026-03-02" },
+          { id: "i-2", amount_cents: 500_000, entry_date: "2026-03-20" },
+        ],
+        error: null,
+      },
+      "financial_entries:anulaciones": { data: [{ reverses_entry_id: "i-2" }], error: null },
+      catalog_products: sinFilas,
+    });
+
+    const datos = await leerDatosDelMes(cliente as never, "org-1", "2026-03");
+
+    expect(datos.ingresosCents).toEqual([1_000_000]);
+    // Solo los cargados a mano: los ingresos de las ventas ya están en "Ventas".
+    expect(llamadas["financial_entries:ingresos"]).toEqual([
+      ["select", "id, amount_cents, entry_date"],
+      ["eq", "organization_id", "org-1"],
       ["eq", "direction", "in"],
+      ["in", "origin", ["manual", "recurring"]],
+      ["gte", "entry_date", "2026-03-01"],
+      ["lt", "entry_date", "2026-04-01"],
+      ["order", "entry_date"],
       ["order", "id"],
       ["range", 0, 499],
     ]);
@@ -217,6 +257,30 @@ describe("leerDatosDelMes", () => {
     expect(meses.map((m) => [m.mes, m.gastosCents])).toEqual([
       ["2026-03", [3_000_000]],
       ["2026-02", []],
+    ]);
+  });
+
+  it("el año reparte los otros ingresos en su mes y no cuenta los anulados", async () => {
+    const { cliente } = clienteSimulado({
+      catalog_product_sales: sinFilas,
+      financial_entries: sinFilas,
+      "financial_entries:ingresos": {
+        data: [
+          { id: "i-1", amount_cents: 1_000_000, entry_date: "2026-02-05" },
+          { id: "i-2", amount_cents: 700_000, entry_date: "2026-03-05" },
+          { id: "i-3", amount_cents: 200_000, entry_date: "2026-03-09" },
+        ],
+        error: null,
+      },
+      "financial_entries:anulaciones": { data: [{ reverses_entry_id: "i-3" }], error: null },
+      catalog_products: sinFilas,
+    });
+
+    const { meses } = await leerDatosDelAnio(cliente as never, "org-1", ["2026-03", "2026-02"]);
+
+    expect(meses.map((m) => [m.mes, m.ingresosCents])).toEqual([
+      ["2026-03", [700_000]],
+      ["2026-02", [1_000_000]],
     ]);
   });
 

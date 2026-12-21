@@ -10,6 +10,8 @@
  *   recurrentes, pagados o pendientes, por la fecha del movimiento. Quedan
  *   afuera los ingresos de las ventas y los egresos que anulan una venta.
  *   Un gasto anulado (noventacamisetas#53) no cuenta, como una venta anulada.
+ * - Otros ingresos (noventacamisetas#54): lo mismo, con los ingresos cargados
+ *   a mano o recurrentes. Los de las ventas ya están en las ventas.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -25,6 +27,8 @@ export type ProductoDelCatalogo = ProductoEnStock & { productoId: string; nombre
 export type DatosDelMes = {
   ventas: VentaDelMes[];
   gastosCents: number[];
+  /** Otros ingresos cargados a mano (noventacamisetas#54). */
+  ingresosCents: number[];
   productos: ProductoDelCatalogo[];
 };
 
@@ -104,32 +108,42 @@ async function leerVentas(supabase: SupabaseClient, orgId: string, rango: Rango)
 }
 
 /**
- * Los egresos que tienen una anulación (noventacamisetas#53). La anulación de
- * un egreso es un ingreso de origen `reversal`, con la fecha del día en que se
- * hizo: por eso se leen todas, sin mirar el período.
+ * Los movimientos que tienen una anulación (noventacamisetas#53 y #54). La
+ * anulación lleva la fecha del día en que se hizo: por eso se leen todas, sin
+ * mirar el período. Una sola lectura sirve para los gastos y los ingresos.
  */
-async function leerGastosAnulados(supabase: SupabaseClient, orgId: string) {
+async function leerAnulados(supabase: SupabaseClient, orgId: string) {
   const filas = await leerTodas("las anulaciones", (desde, hasta) =>
     supabase
       .from("financial_entries")
       .select("reverses_entry_id")
       .eq("organization_id", orgId)
       .eq("origin", "reversal")
-      .eq("direction", "in")
       .order("id")
       .range(desde, hasta),
   );
   return new Set(filas.map((a) => String(a.reverses_entry_id)));
 }
 
-async function leerGastos(supabase: SupabaseClient, orgId: string, rango: Rango) {
-  const anulados = await leerGastosAnulados(supabase, orgId);
-  const filas = await leerTodas("los gastos", (desde, hasta) =>
+/**
+ * Los movimientos cargados a mano o recurrentes del período, en una dirección:
+ * `out` son los otros gastos y `in` los otros ingresos. Los de ventas y compras
+ * no entran: ya están en las ventas y en el costo de lo vendido.
+ */
+async function leerManuales(
+  supabase: SupabaseClient,
+  orgId: string,
+  rango: Rango,
+  direccion: "in" | "out",
+  anulados: Set<string>,
+) {
+  const queSeLee = direccion === "out" ? "los gastos" : "los otros ingresos";
+  const filas = await leerTodas(queSeLee, (desde, hasta) =>
     supabase
       .from("financial_entries")
       .select("id, amount_cents, entry_date")
       .eq("organization_id", orgId)
-      .eq("direction", "out")
+      .eq("direction", direccion)
       .in("origin", ["manual", "recurring"])
       .gte("entry_date", rango.desdeFecha)
       .lt("entry_date", rango.hastaFecha)
@@ -138,11 +152,21 @@ async function leerGastos(supabase: SupabaseClient, orgId: string, rango: Rango)
       .range(desde, hasta),
   );
   return filas
-    .filter((g) => !anulados.has(String(g.id)))
-    .map((g) => ({
-      mes: String(g.entry_date).slice(0, 7),
-      montoCents: Number(g.amount_cents),
+    .filter((m) => !anulados.has(String(m.id)))
+    .map((m) => ({
+      mes: String(m.entry_date).slice(0, 7),
+      montoCents: Number(m.amount_cents),
     }));
+}
+
+/** Otros gastos y otros ingresos del período, sin los anulados. */
+async function leerGastosEIngresos(supabase: SupabaseClient, orgId: string, rango: Rango) {
+  const anulados = await leerAnulados(supabase, orgId);
+  const [gastos, ingresos] = await Promise.all([
+    leerManuales(supabase, orgId, rango, "out", anulados),
+    leerManuales(supabase, orgId, rango, "in", anulados),
+  ]);
+  return { gastos, ingresos };
 }
 
 async function leerProductos(
@@ -172,14 +196,15 @@ export async function leerDatosDelMes(
   mes: string,
 ): Promise<DatosDelMes> {
   const rango = rangoDelMes(mes);
-  const [ventas, gastos, productos] = await Promise.all([
+  const [ventas, { gastos, ingresos }, productos] = await Promise.all([
     leerVentas(supabase, orgId, rango),
-    leerGastos(supabase, orgId, rango),
+    leerGastosEIngresos(supabase, orgId, rango),
     leerProductos(supabase, orgId),
   ]);
   return {
     ventas: ventas.map((v) => v.venta),
     gastosCents: gastos.map((g) => g.montoCents),
+    ingresosCents: ingresos.map((i) => i.montoCents),
     productos,
   };
 }
@@ -201,9 +226,9 @@ export async function leerDatosDelAnio(
     hastaFecha: ultimo.hastaFecha,
     hastaMomento: ultimo.hastaMomento,
   };
-  const [ventas, gastos, productos] = await Promise.all([
+  const [ventas, { gastos, ingresos }, productos] = await Promise.all([
     leerVentas(supabase, orgId, rango),
-    leerGastos(supabase, orgId, rango),
+    leerGastosEIngresos(supabase, orgId, rango),
     leerProductos(supabase, orgId),
   ]);
   return {
@@ -211,6 +236,7 @@ export async function leerDatosDelAnio(
       mes,
       ventas: ventas.filter((v) => v.mes === mes).map((v) => v.venta),
       gastosCents: gastos.filter((g) => g.mes === mes).map((g) => g.montoCents),
+      ingresosCents: ingresos.filter((i) => i.mes === mes).map((i) => i.montoCents),
     })),
     productos,
   };
