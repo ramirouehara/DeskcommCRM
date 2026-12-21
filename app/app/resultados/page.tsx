@@ -17,7 +17,14 @@ import {
 import { createClient } from "@/lib/supabase/server";
 
 import { PanelDelAnio } from "./_anio";
-import { AvisoSinCosto, CLASE_DEL_CAMPO, Encabezado, MontoGrande, SORA } from "./_partes";
+import {
+  AvisoSinCosto,
+  BotonDeMovimientos,
+  CLASE_DEL_CAMPO,
+  Encabezado,
+  MontoGrande,
+  SORA,
+} from "./_partes";
 
 export const dynamic = "force-dynamic";
 
@@ -190,6 +197,11 @@ export default async function ResultadosPage({
           </div>
         )}
       </section>
+
+      <BotonDeMovimientos
+        href={`/app/resultados/movimientos?mes=${mes}`}
+        texto={`Ver los movimientos de ${nombreDelMes}`}
+      />
 
       <section aria-labelledby="stock" className="flex flex-col gap-3">
         <div>

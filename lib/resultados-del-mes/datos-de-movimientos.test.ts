@@ -5,7 +5,12 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { cantidadDeLaUrl, leerMovimientos, MOVIMIENTOS_POR_TANDA } from "./datos-de-movimientos";
+import {
+  cantidadDeLaUrl,
+  leerMovimientos,
+  MOVIMIENTOS_POR_TANDA,
+  periodoDeLaUrl,
+} from "./datos-de-movimientos";
 import type { FilaDeLaCaja } from "./movimientos";
 
 type Llamada = [metodo: string, ...args: unknown[]];
@@ -61,6 +66,37 @@ const fila = (n: number, datos: Partial<FilaDeLaCaja> = {}): FilaDeLaCaja => ({
 });
 
 const filas = (cantidad: number) => Array.from({ length: cantidad }, (_, i) => fila(i + 1));
+
+describe("periodoDeLaUrl", () => {
+  const ahora = new Date("2026-12-20T15:00:00Z");
+
+  it("desde un mes, muestra ese mes", () => {
+    expect(periodoDeLaUrl({ mes: "2026-11" }, ahora)).toEqual({
+      mes: "2026-11",
+      periodo: { vista: "mes", mes: "2026-11" },
+    });
+  });
+
+  it("la pestaña del año muestra el año de ese mes", () => {
+    expect(periodoDeLaUrl({ mes: "2025-12", ver: "anio" }, ahora)).toEqual({
+      mes: "2025-12",
+      periodo: { vista: "anio", anio: "2025" },
+    });
+  });
+
+  it("todo muestra la historia completa y recuerda de qué mes se vino", () => {
+    expect(periodoDeLaUrl({ mes: "2026-11", ver: "todo" }, ahora)).toEqual({
+      mes: "2026-11",
+      periodo: { vista: "todo" },
+    });
+  });
+
+  it("sin mes, o con uno inválido, usa el mes actual en Argentina", () => {
+    for (const mes of [undefined, "2026-13", "diciembre"]) {
+      expect(periodoDeLaUrl({ mes }, ahora).periodo).toEqual({ vista: "mes", mes: "2026-12" });
+    }
+  });
+});
 
 describe("cantidadDeLaUrl", () => {
   it("sin cantidad, muestra la primera tanda", () => {
@@ -163,8 +199,8 @@ describe("leerMovimientos", () => {
   it("si la base falla, avisa con un error claro", async () => {
     const { cliente } = clienteSimulado(null, { message: "sin conexión" });
 
-    await expect(
-      leerMovimientos(cliente as never, "org-1", { vista: "todo" }, 50),
-    ).rejects.toThrow("No se pudieron leer los movimientos: sin conexión");
+    await expect(leerMovimientos(cliente as never, "org-1", { vista: "todo" }, 50)).rejects.toThrow(
+      "No se pudieron leer los movimientos: sin conexión",
+    );
   });
 });

@@ -60,6 +60,21 @@ export function Encabezado({
   );
 }
 
+/** El botón que lleva del mes o del año a su historial de movimientos (issue #46). */
+export function BotonDeMovimientos({ href, texto }: { href: string; texto: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-13 items-center justify-between gap-3 rounded-md border border-border px-4 text-sm font-semibold hover:bg-surface-elevated"
+    >
+      <span>{texto}</span>
+      <span aria-hidden className="text-text-muted">
+        ›
+      </span>
+    </Link>
+  );
+}
+
 /** Las ventas con el costo vacío cuentan con costo $ 0: se avisa cuáles son. */
 export function AvisoSinCosto({
   ventas,

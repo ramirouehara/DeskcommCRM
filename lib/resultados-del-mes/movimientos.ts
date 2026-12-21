@@ -4,9 +4,7 @@
  */
 
 export type Periodo =
-  | { vista: "mes"; mes: string }
-  | { vista: "anio"; anio: string }
-  | { vista: "todo" };
+  { vista: "mes"; mes: string } | { vista: "anio"; anio: string } | { vista: "todo" };
 
 /** Una fila de `financial_entries`, con solo lo que muestra el historial. */
 export type FilaDeLaCaja = {

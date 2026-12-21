@@ -4,13 +4,35 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { aRenglon, rangoDelPeriodo, type FilaDeLaCaja, type Periodo, type Renglon } from "./movimientos";
+import { mesDeLaUrl } from "./datos-del-mes";
+import {
+  aRenglon,
+  rangoDelPeriodo,
+  type FilaDeLaCaja,
+  type Periodo,
+  type Renglon,
+} from "./movimientos";
 
 /** Cuántos movimientos se ven al entrar y cuántos más trae "Ver más movimientos". */
 export const MOVIMIENTOS_POR_TANDA = 50;
 
 /** Supabase corta cada respuesta en 1000 filas, sin avisar: se lee de a tandas menores. */
 const FILAS_POR_LECTURA = 500;
+
+/**
+ * El período que pide la dirección: `?mes=AAAA-MM` es el mes del que se vino
+ * (y el que nombran las pestañas) y `?ver=anio` o `?ver=todo` cambian la vista.
+ * Sin mes, o con uno inválido, el mes actual en Argentina.
+ */
+export function periodoDeLaUrl(
+  { mes: mesPedido, ver }: { mes?: string; ver?: string },
+  ahora: Date = new Date(),
+): { mes: string; periodo: Periodo } {
+  const mes = mesDeLaUrl(mesPedido, ahora);
+  if (ver === "todo") return { mes, periodo: { vista: "todo" } };
+  if (ver === "anio") return { mes, periodo: { vista: "anio", anio: mes.slice(0, 4) } };
+  return { mes, periodo: { vista: "mes", mes } };
+}
 
 /**
  * Cuántos movimientos pide la dirección (`?cantidad=`): una cantidad de tandas
