@@ -943,26 +943,6 @@ export const NAV_CATALOG = [
   // lista as cinco (`hubSections`), então as duas continuam a um clique, com a
   // frase que explica para que servem. O ⌘K também as acha por nome.
   {
-    // A terceira ponta do módulo financeiro: Configurações › Financeiro descreve
-    // para onde o dinheiro vai, CRM › Comandas é onde o dia acontece, e aqui se
-    // responde a pergunta do fim do mês.
-    //
-    // Fora do sidebar de propósito: é consulta periódica, não uso diário, e o
-    // hub de Análise é onde ela se encontra sem disputar pixel com o que se abre
-    // toda hora.
-    //
-    // Solo Gerente y Administrador (noventacamisetas#42): muestra la plata del
-    // negocio y lo que se le paga a cada proveedor. La página y las rutas
-    // vuelven a exigir el rol.
-    href: "/app/faturamento",
-    label: "Faturamento",
-    description: "Quanto entrou, de que forma, e quanto cada pessoa tem a receber.",
-    icon: "ChartBar",
-    group: "analise",
-    section: "Dinheiro",
-    minRole: "manager",
-  },
-  {
     // HU14 de Noventa Camisetas: el resultado del mes (ventas, costo de lo
     // vendido, otros gastos), la ganancia por producto y el stock al costo.
     // Solo Gerente y Administrador: muestra cuánto gana el negocio. La página
@@ -975,6 +955,26 @@ export const NAV_CATALOG = [
     section: "Dinheiro",
     minRole: "manager",
     // En el menú lateral a pedido de Ramiro: el dueño la abre seguido.
+    sidebar: true,
+  },
+  {
+    // A terceira ponta do módulo financeiro: Configurações › Financeiro descreve
+    // para onde o dinheiro vai, CRM › Comandas é onde o dia acontece, e aqui se
+    // responde a pergunta do fim do mês.
+    //
+    // En el menú lateral, debajo de Resultados (noventacamisetas#52): para
+    // Noventa es donde se cargan los gastos y se ve la plata que se movió.
+    //
+    // Solo Gerente y Administrador (noventacamisetas#42): muestra la plata del
+    // negocio y lo que se le paga a cada proveedor. La página y las rutas
+    // vuelven a exigir el rol.
+    href: "/app/faturamento",
+    label: "Faturamento",
+    description: "Quanto entrou, de que forma, e quanto cada pessoa tem a receber.",
+    icon: "ChartBar",
+    group: "analise",
+    section: "Dinheiro",
+    minRole: "manager",
     sidebar: true,
   },
   {
@@ -1108,7 +1108,6 @@ export const NAV_CATALOG = [
     icon: "ChartBar",
     group: "analise",
     section: "Os números do período",
-    sidebar: true,
   },
   {
     // ── A porta do ALVO (#3025, fatia 1) ────────────────────────────────────
@@ -1150,7 +1149,6 @@ export const NAV_CATALOG = [
     // pessoa — orçamento e criativo são da empresa inteira. Mesmo grau dos
     // outros dois vizinhos do grupo.
     minRole: "manager",
-    sidebar: true,
   },
   {
     href: "/app/ads/google",

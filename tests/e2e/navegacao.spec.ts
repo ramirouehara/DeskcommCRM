@@ -365,7 +365,9 @@ test.describe("navegação agrupada", () => {
         new URL(r.url()).pathname === "/api/v1/reports/financeiro" &&
         r.request().method() === "GET",
     );
-    await page.locator('a[href="/app/faturamento"]').click();
+    // Desde noventacamisetas#52 Facturación también está en el menú lateral: se
+    // hace clic en la del hub, que es lo que este paso prueba.
+    await page.getByRole("main").locator('a[href="/app/faturamento"]').click();
     await expect(page).toHaveURL(/\/app\/faturamento$/);
     const relatorio = await relatorioRecebido;
     expect(relatorio.ok()).toBe(true);

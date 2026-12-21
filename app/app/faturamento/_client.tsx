@@ -98,9 +98,16 @@ function blocosPorMoeda(r: Relatorio, moedaDaOrg: string): Array<[string, Totais
 export function Faturamento({
   podeLancar,
   moedaDaOrg,
+  comServicos = true,
 }: {
   podeLancar: boolean;
   moedaDaOrg: string;
+  /**
+   * Las Comandas de la empresa (Configuración › Módulos). Apagadas, quedan solo
+   * Entró, Salió, Saldo y los movimientos: sin ticket, comandas, rankings ni
+   * comisiones, que no tienen de dónde salir (noventacamisetas#52).
+   */
+  comServicos?: boolean;
 }) {
   const t = useT();
   const qc = useQueryClient();
@@ -110,11 +117,8 @@ export function Faturamento({
   const relatorio = useQuery({
     queryKey: ["relatorio", "financeiro", de, ate],
     queryFn: async () =>
-      (
-        await apiClient.get<{ data: Relatorio }>(
-          `/api/v1/reports/financeiro?de=${de}&ate=${ate}`,
-        )
-      ).data,
+      (await apiClient.get<{ data: Relatorio }>(`/api/v1/reports/financeiro?de=${de}&ate=${ate}`))
+        .data,
   });
 
   // Os nomes de quem atendeu não vêm do relatório: ele devolve o id, e juntar
@@ -132,7 +136,9 @@ export function Faturamento({
 
   const blocos = relatorio.data ? blocosPorMoeda(relatorio.data, moedaDaOrg) : [];
   const idsDosClientes = [
-    ...new Set(blocos.flatMap(([, totais]) => totais.por_cliente.map((cliente) => cliente.contact_id))),
+    ...new Set(
+      blocos.flatMap(([, totais]) => totais.por_cliente.map((cliente) => cliente.contact_id)),
+    ),
   ].sort();
   const contatos = useQuery({
     queryKey: ["contacts", "para-relatorio", idsDosClientes],
@@ -245,6 +251,7 @@ export function Faturamento({
             moeda={moeda}
             totais={totais}
             comAviso={i === 0}
+            comServicos={comServicos}
             nomeDe={nomeDe}
             nomeDoContato={nomeDoContato}
           />
@@ -265,7 +272,7 @@ export function Faturamento({
         dos blocos por moeda porque soma negócios ganhos na moeda da
         organização, e não comandas; ele mesmo declara o que deixou de fora.
       */}
-      <RankingsDeNegociosGanhos de={de} ate={ate} />
+      {comServicos ? <RankingsDeNegociosGanhos de={de} ate={ate} /> : null}
 
       <ListaDeLancamentos
         lancamentos={lancamentos.data ?? []}
@@ -275,6 +282,7 @@ export function Faturamento({
         // nasce no padrão do banco, BRL (ver #3379).
         moeda={moedaDaOrg}
         podeLancar={podeLancar}
+        comServicos={comServicos}
         onCriar={(corpo) => criar.mutate(corpo)}
         onPagar={(id) => pagar.mutate(id)}
         onRemover={(id) => remover.mutate(id)}
@@ -295,22 +303,30 @@ function BlocoDaMoeda({
   moeda,
   totais,
   comAviso,
+  comServicos,
   nomeDe,
   nomeDoContato,
 }: {
   moeda: string;
   totais: Totais;
   comAviso: boolean;
+  comServicos: boolean;
   nomeDe: (id: string | null) => string;
   nomeDoContato: (id: string) => string;
 }) {
   const t = useT();
+  const cartoes = (
+    <>
+      <Cartao titulo={t("Entrou")} valor={formatCents(totais.entradas_cents, moeda)} destaque />
+      <Cartao titulo={t("Saiu")} valor={formatCents(totais.saidas_cents, moeda)} />
+      <Cartao titulo={t("Saldo")} valor={formatCents(totais.saldo_cents, moeda)} destaque />
+    </>
+  );
+  if (!comServicos) return <div className="grid gap-3 sm:grid-cols-3">{cartoes}</div>;
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Cartao titulo={t("Entrou")} valor={formatCents(totais.entradas_cents, moeda)} destaque />
-        <Cartao titulo={t("Saiu")} valor={formatCents(totais.saidas_cents, moeda)} />
-        <Cartao titulo={t("Saldo")} valor={formatCents(totais.saldo_cents, moeda)} destaque />
+        {cartoes}
         <Cartao titulo={t("Ticket médio")} valor={formatCents(totais.ticket_medio_cents, moeda)} />
       </div>
 

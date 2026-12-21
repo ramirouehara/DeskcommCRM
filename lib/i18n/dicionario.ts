@@ -13742,6 +13742,9 @@ export const DICIONARIO: Traducoes = {
   "Quanto entrou, de que forma, e quanto cada pessoa tem a receber.": {
     es: "Cuánto entró, de qué forma y cuánto le corresponde a cada persona.",
   },
+  "Quanto dinheiro entrou e saiu, e os gastos que você registra à mão.": {
+    es: "Cuánta plata entró y salió, y los gastos que cargás a mano.",
+  },
   "Não foi possível carregar o período.": { es: "No se pudo cargar el período." },
   "Entrou": { es: "Entró" },
   "Saiu": { es: "Salió" },
