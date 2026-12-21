@@ -183,12 +183,14 @@ describe("medição da folga (pergunta de aceite da issue #1341)", () => {
    * Baseline: a configuração de HOJE — nenhuma escolha, nem da empresa nem do
    * vínculo. O issue publicou 15 itens (atendimento 4, CRM 3, IA 3, canais 2,
    * análise 3); desde noventacamisetas#52 Análise tem 2 (Resultados e
-   * Facturación), então são 14, medidos aqui pelo módulo que alimenta o menu.
+   * Facturación), então eram 14. Noventa Camisetas (21/12) subiu Produtos,
+   * Vendas e Anúncios de Meta: são 17, acima do teto de 15, e o menu rola em
+   * 1280x900. É uma decisão aceita, medida aqui pelo módulo que alimenta o menu.
    */
-  it("hoje: 14 itens no menu lateral, folga 1 (o teto da dobra a 1280x900 é 15)", () => {
-    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(14);
+  it("hoje: 17 itens no menu lateral, acima do teto de 15 (decisão da Noventa)", () => {
+    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(17);
     // `undefined` é o caminho de quem não tem escolha nenhuma gravada
-    expect(itensNoMenuLateral(undefined)).toBe(14);
+    expect(itensNoMenuLateral(undefined)).toBe(17);
   });
 
   /**
@@ -196,8 +198,8 @@ describe("medição da folga (pergunta de aceite da issue #1341)", () => {
    * A escolha da empresa é interseção, então o menu só ENCOLHE — a mudança não
    * tem como empurrar o instrumento de tela para o vermelho.
    */
-  it("configuração COMPLETA (ninguém escolheu): 14 itens, folga 1 — igual a hoje", () => {
-    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(14);
+  it("configuração COMPLETA (ninguém escolheu): 17 itens — igual a hoje", () => {
+    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(17);
   });
 
   it("configuração SIMPLIFICADA (empresa escolhe o preset): 6 itens, folga 9", () => {
